@@ -5,11 +5,14 @@
 set -eu
 cd "$(dirname "$0")"
 share=/usr/local/share
-conf=/etc/plasmalogin.conf.d/kathode.conf
+# Distribution settings in this folder win over /etc/plasmalogin.conf.d, so ours
+# must sit next to them and sort last. /etc/plasmalogin.conf still wins over all.
+conf=/usr/lib/plasmalogin/plasmalogin.conf.d/90-kathode.conf
+old_conf=/etc/plasmalogin.conf.d/kathode.conf
 home=/var/lib/plasmalogin/.config
 
 if [ "${1:-}" = --uninstall ]; then
-    sudo rm -f "$conf"
+    sudo rm -f "$conf" "$old_conf"
     sudo test ! -d "$home" || sudo /usr/bin/python3 -I greeter-colors.py "$home" --restore
     sudo rm -rf "$share/plasma/wallpapers/kathode.login" "$share/plasma/desktoptheme/Kathode"
     for p in ice amber phosphor crimson; do sudo rm -rf "/usr/share/sddm/themes/kathode-$p"; done
@@ -28,7 +31,8 @@ found=
 
 if command -v plasmalogin >/dev/null 2>&1; then
     found=1
-    sudo install -d "$share/plasma/wallpapers" "$share/plasma/desktoptheme" /etc/plasmalogin.conf.d
+    sudo install -d "$share/plasma/wallpapers" "$share/plasma/desktoptheme" "$(dirname "$conf")"
+    sudo rm -f "$old_conf"
     sudo rm -rf "$share/plasma/wallpapers/kathode.login" "$share/plasma/desktoptheme/Kathode"
     sudo cp -R ../dist/login/wallpapers/kathode.login "$share/plasma/wallpapers/"
     sudo cp -R ../dist/plasma/desktoptheme/Kathode "$share/plasma/desktoptheme/"
