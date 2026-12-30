@@ -20,7 +20,9 @@
 - [ ] Icônes de batterie sur un vrai portable (pas de batterie dans la VM)
 - [ ] SDDM en vrai : connexion, mot de passe refusé, choix de session, boutons d'alimentation, plusieurs écrans
 - [ ] Pages de réglages des widgets
-- [ ] Installation et widgets sur Kubuntu (Plasma 6.8)
+- [x] CachyOS (Plasma 6.8.4) : installation, widgets, palettes, désinstallation
+- [ ] CachyOS : vraie connexion et sons du clavier à l'oreille
+- [ ] KDE neon (base Ubuntu)
 
 ## Publication
 - [ ] Vérifier le nom Kathode sur le KDE Store (GitHub, AUR et paquets : fait)

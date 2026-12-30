@@ -2,6 +2,17 @@
 // Applied only when the user ticks "Desktop and window layout".
 loadTemplate("org.kde.plasma.desktop.defaultPanel");
 
+// The default launchers include Discover, which not every distribution installs.
+const launchers = ["systemsettings.desktop", "org.kde.discover.desktop"]
+    .filter(id => applicationExists(id)).map(id => "applications:" + id)
+    .concat("preferred://filemanager", "preferred://browser");
+for (const panel of panels()) {
+    for (const tasks of panel.widgets("org.kde.plasma.icontasks")) {
+        tasks.currentConfigGroup = ["General"];
+        tasks.writeConfig("launchers", launchers);
+    }
+}
+
 const cell = 16; // Plasma snaps desktop widgets to this grid
 const snap = v => Math.floor(v / cell) * cell;
 

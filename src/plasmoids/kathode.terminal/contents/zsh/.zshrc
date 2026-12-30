@@ -9,6 +9,10 @@ else
 fi
 unset KATHODE_ZDOTDIR
 
+# Some distributions ship Powerlevel10k: no setup wizard or early prompt here.
+POWERLEVEL9K_DISABLE_CONFIGURATION_WIZARD=true
+__p9k_instant_prompt_disabled=1
+
 if [[ -r ${ZDOTDIR:-$HOME}/.zshrc ]]; then
     source ${ZDOTDIR:-$HOME}/.zshrc
 elif [[ -r ${ZSH:-$HOME/.oh-my-zsh}/oh-my-zsh.sh ]]; then
@@ -24,6 +28,7 @@ else
     bindkey -e
 fi
 
+(( $+functions[powerlevel10k_plugin_unload] )) && powerlevel10k_plugin_unload
 source $_kathode_dir/kathode.zsh-theme
 # The terminal's own blue is hard to read on black.
 export LS_COLORS="${LS_COLORS:+$LS_COLORS:}di=38;5;117"

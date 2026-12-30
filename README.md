@@ -19,11 +19,13 @@ sound is reused in the optional key sounds ([credits](src/sounds/CREDITS.md)).
 
 ## Install
 
-Targets Plasma 6.8 or newer. Building needs Python 3 only.
+Targets Plasma 6.8 or newer; tested on Fedora 45 and CachyOS. Building needs Python 3 only.
 
 ```sh
-./build.py && ./install.sh
+./install.sh
 ```
+
+To update: `git pull && ./install.sh`, then log out and back in.
 
 Then pick a Kathode theme in System Settings → Global Theme. Tick **Desktop and
 window layout** to get the ready-made desktop: **this replaces your current panels
@@ -45,8 +47,8 @@ Ctrl+Shift+W or middle-click to close, Ctrl+Shift+C / V to copy and paste.
 
 If zsh is installed, the widget uses it with a framed prompt after the *jonathan*
 theme of [Oh My Zsh](https://ohmyz.sh). Your `.zshrc` is loaded if you have one,
-otherwise Oh My Zsh if present; neither is ever modified. Prompts that redraw
-themselves, such as Powerlevel10k, may win over ours. The widget settings can turn
+otherwise Oh My Zsh if present; neither is ever modified. Powerlevel10k
+is set aside in this widget only. The widget settings can turn
 this off to get your normal shell.
 
 Its shells run inside Plasma: they end if Plasma restarts. Use a regular terminal

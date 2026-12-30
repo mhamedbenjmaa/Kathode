@@ -17,7 +17,7 @@ if [ "${1:-}" = --uninstall ]; then
     exit 0
 fi
 
-[ -d ../dist/login ] || python3 ../build.py
+python3 ../build.py
 palette=${1:-$(kreadconfig6 --file kdeglobals --group General --key ColorScheme | sed -n 's/^Kathode//p' | tr '[:upper:]' '[:lower:]')}
 palette=${palette:-ice}
 case "$palette" in

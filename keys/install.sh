@@ -21,7 +21,7 @@ case "${1:-}" in
     *) echo "Usage: $0 [--uninstall]" >&2; exit 2 ;;
 esac
 
-[ -d ../dist/keys/sounds ] || python3 ../build.py
+python3 ../build.py
 sudo rm -rf "$lib/sounds"
 sudo install -d "$lib/sounds"
 sudo install -m 644 kathode-keysd.py kathode-keys-player.py "$lib/"

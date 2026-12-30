@@ -32,7 +32,7 @@ if [ -n "$version" ] && [ "$(printf '6.8\n%s\n' "$version" | sort -V | head -n1)
     echo "Kathode needs Plasma 6.8 or newer (found $version)." >&2
     exit 1
 fi
-[ -d dist ] || python3 build.py
+python3 build.py
 remove
 mkdir -p "$data"
 for d in plasma color-schemes konsole aurorae icons sounds fonts; do cp -R "dist/$d" "$data/"; done
