@@ -108,7 +108,7 @@ G.update(brands.GLYPHS)
 
 # Icon names by the glyph they use. Framed tiles.
 APPS = {
-    "logo": "start-here-kde-plasma start-here-kde start-here plasma plasmashell kde kde-frameworks",
+    "logo": "start-here-kde-plasma start-here-kde start-here plasmashell kde-frameworks",
     "terminal": "utilities-terminal org.kde.konsole konsole yakuake org.kde.yakuake Alacritty kitty xterm",
     "folder": "system-file-manager org.kde.dolphin dolphin",
     "globe": "internet-web-browser web-browser org.kde.falkon falkon konqueror applications-internet applications-network map-globe",

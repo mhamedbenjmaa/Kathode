@@ -434,6 +434,8 @@ BlinkingCursorEnabled=true
           f"theme=__aurorae__svg__Kathode{name}\n\n"
           f"[kdeglobals][Icons]\nTheme=Kathode\n"
           "[kdeglobals][General]\nfont=Chakra Petch,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1\nmenuFont=Chakra Petch,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1\ntoolBarFont=Chakra Petch,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1\nsmallestReadableFont=Chakra Petch,8,-1,5,400,0,0,0,0,0,0,0,0,0,0,1\nfixed=JetBrains Mono,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1\n"
+          # Plasma before 6.8.4 only applies fonts if this key is (wrongly) in General.
+          "activeFont=Chakra Petch,10,-1,5,600,0,0,0,0,0,0,0,0,0,0,1\n"
           "[kdeglobals][WM]\nactiveFont=Chakra Petch,10,-1,5,600,0,0,0,0,0,0,0,0,0,0,1\n"
           f"[ksplashrc][KSplash]\nTheme=kathode.{name.lower()}\n")
     splash = (SRC / "splash/Splash.qml").read_text(encoding="utf-8")
