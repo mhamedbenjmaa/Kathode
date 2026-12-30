@@ -1,0 +1,17 @@
+{
+    "KPackageStructure": "Plasma/Wallpaper",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Kathode contributors"
+            }
+        ],
+        "Description": "Animated backdrop for the lock screen",
+        "Description[fr]": "Fond animé pour l’écran de verrouillage",
+        "Icon": "globe",
+        "Id": "kathode.lock",
+        "License": "GPL-3.0-or-later",
+        "Name": "Kathode Lock",
+        "Name[fr]": "Verrouillage Kathode"
+    }
+}

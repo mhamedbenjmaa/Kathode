@@ -1,7 +1,7 @@
 # À faire
 
 ## Remarques à traiter à la fin
-- [ ] **Style d'applis Kathode** (version 2) : QProxyStyle par-dessus Breeze, plutôt que Kvantum.
+- [ ] **Style d'applis Kathode** (version 2) : Kvantum, un thème SVG par palette généré par build.py. En option : demande le paquet kvantum. (Union essayé : trop jeune, pas de coins coupés.)
 
 ## Fait
 - [x] Nom : Kathode

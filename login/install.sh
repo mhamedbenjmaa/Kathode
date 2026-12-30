@@ -11,10 +11,19 @@ conf=/usr/lib/plasmalogin/plasmalogin.conf.d/90-kathode.conf
 old_conf=/etc/plasmalogin.conf.d/kathode.conf
 home=/var/lib/plasmalogin/.config
 
+# Lock screen, also shown after sleep. A setting of the current user, no root needed.
+lock() { "$1" --file kscreenlockerrc --group Greeter --key "$2" ${3+"$3"}; }
+
 if [ "${1:-}" = --uninstall ]; then
     sudo rm -f "$conf" "$old_conf"
     sudo test ! -d "$home" || sudo /usr/bin/python3 -I greeter-colors.py "$home" --restore
-    sudo rm -rf "$share/plasma/wallpapers/kathode.login" "$share/plasma/desktoptheme/Kathode"
+    if [ "$(lock kreadconfig6 WallpaperPlugin)" = kathode.lock ]; then
+        previous=$(lock kreadconfig6 KathodePreviousPlugin)
+        if [ -n "$previous" ]; then lock kwriteconfig6 WallpaperPlugin "$previous"
+        else lock kwriteconfig6 WallpaperPlugin --delete; fi
+    fi
+    lock kwriteconfig6 KathodePreviousPlugin --delete
+    sudo rm -rf "$share/plasma/wallpapers/kathode.login" "$share/plasma/wallpapers/kathode.lock" "$share/plasma/desktoptheme/Kathode"
     for p in ice amber phosphor crimson; do sudo rm -rf "/usr/share/sddm/themes/kathode-$p"; done
     echo "Login screen removed. If SDDM was using Kathode, pick another theme in System Settings."
     exit 0
@@ -28,6 +37,16 @@ case "$palette" in
     *) echo "Unknown palette: $palette" >&2; exit 2 ;;
 esac
 found=
+
+current=$(lock kreadconfig6 WallpaperPlugin)
+if [ "$current" != kathode.lock ]; then
+    [ -z "$current" ] || lock kwriteconfig6 KathodePreviousPlugin "$current"
+    lock kwriteconfig6 WallpaperPlugin kathode.lock
+fi
+sudo install -d "$share/plasma/wallpapers"
+sudo rm -rf "$share/plasma/wallpapers/kathode.lock"
+sudo cp -R ../dist/login/wallpapers/kathode.lock "$share/plasma/wallpapers/"
+echo "Lock screen: Kathode is set."
 
 if command -v plasmalogin >/dev/null 2>&1; then
     found=1

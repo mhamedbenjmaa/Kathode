@@ -105,6 +105,7 @@ The login screen belongs to the system, so it has its own installer:
 ./login/install.sh --uninstall
 ```
 
+- **Lock screen** (also shown after sleep): the same globe behind the password field.
 - **SDDM**: a complete theme per palette. Choose it in System Settings afterwards.
 - **Plasma Login Manager**: animated backdrop and colors. Its form is built into
   the program and cannot be themed, so its layout stays the standard one. The

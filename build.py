@@ -551,13 +551,14 @@ def build_login():
     digits = SRC / "plasmoids/kathode.clock/contents/ui/SegmentText.qml"
     scene = login / "scene/LoginScene.qml"
 
-    wall = out / "wallpapers/kathode.login"
-    shutil.copytree(login / "plasmalogin", wall)
     font = SRC / "fonts/jetbrains-mono"
-    for f in (scene, globe):
-        shutil.copy(f, wall / "contents/ui")
-    shutil.copy(font / "JetBrainsMono[wght].ttf", wall / "contents/ui/JetBrainsMono.ttf")
-    shutil.copy(font / "OFL.txt", wall / "contents/ui/JetBrainsMono-OFL.txt")
+    for source, name in (("plasmalogin", "kathode.login"), ("lock", "kathode.lock")):
+        wall = out / "wallpapers" / name
+        shutil.copytree(login / source, wall)
+        for f in (scene, globe):
+            shutil.copy(f, wall / "contents/ui")
+        shutil.copy(font / "JetBrainsMono[wght].ttf", wall / "contents/ui/JetBrainsMono.ttf")
+        shutil.copy(font / "OFL.txt", wall / "contents/ui/JetBrainsMono-OFL.txt")
 
     for name, p in json.loads((ROOT / "palettes.json").read_text()).items():
         theme = out / f"sddm/kathode-{name.lower()}"
