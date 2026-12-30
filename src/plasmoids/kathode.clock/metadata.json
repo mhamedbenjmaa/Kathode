@@ -1,0 +1,15 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [{"Name": "Kathode contributors"}],
+        "Category": "Date and Time",
+        "Description": "Segment clock with date and uptime",
+        "Description[fr]": "Horloge à segments avec date et durée d’activité",
+        "Icon": "clock",
+        "Id": "kathode.clock",
+        "License": "GPL-3.0-or-later",
+        "Name": "Kathode Clock",
+        "Name[fr]": "Horloge Kathode"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

@@ -1,0 +1,13 @@
+{
+    "KPackageStructure": "Plasma/Wallpaper",
+    "KPlugin": {
+        "Authors": [{"Name": "Kathode contributors"}],
+        "Description": "Animated backdrop for the login screen",
+        "Description[fr]": "Fond animé pour l’écran de connexion",
+        "Icon": "globe",
+        "Id": "kathode.login",
+        "License": "GPL-3.0-or-later",
+        "Name": "Kathode Login",
+        "Name[fr]": "Connexion Kathode"
+    }
+}

@@ -1,0 +1,15 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [{"Name": "Kathode contributors"}],
+        "Category": "File System",
+        "Description": "Browse and open files",
+        "Description[fr]": "Parcourir et ouvrir des fichiers",
+        "Icon": "folder",
+        "Id": "kathode.files",
+        "License": "GPL-3.0-or-later",
+        "Name": "Kathode Files",
+        "Name[fr]": "Fichiers Kathode"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

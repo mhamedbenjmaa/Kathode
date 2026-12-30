@@ -1,0 +1,15 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [{"Name": "Kathode contributors"}],
+        "Category": "Date and Time",
+        "Description": "Globe with live day and night and your network connections",
+        "Description[fr]": "Globe avec le jour, la nuit et vos connexions réseau en direct",
+        "Icon": "globe",
+        "Id": "kathode.globe",
+        "License": "GPL-3.0-or-later",
+        "Name": "Kathode Globe",
+        "Name[fr]": "Globe Kathode"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

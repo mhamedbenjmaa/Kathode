@@ -1,0 +1,15 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [{"Name": "Kathode contributors"}],
+        "Category": "System Information",
+        "Description": "CPU, cores, temperature and memory",
+        "Description[fr]": "Processeur, cœurs, température et mémoire",
+        "Icon": "cpu",
+        "Id": "kathode.system",
+        "License": "GPL-3.0-or-later",
+        "Name": "Kathode System",
+        "Name[fr]": "Système Kathode"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

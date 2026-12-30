@@ -1,0 +1,15 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [{"Name": "Kathode contributors"}],
+        "Category": "System Information",
+        "Description": "Busiest processes",
+        "Description[fr]": "Processus les plus actifs",
+        "Icon": "view-process-all",
+        "Id": "kathode.processes",
+        "License": "GPL-3.0-or-later",
+        "Name": "Kathode Processes",
+        "Name[fr]": "Processus Kathode"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

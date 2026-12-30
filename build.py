@@ -1,0 +1,603 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Build every Kathode package into dist/. Standard library only.
+
+dist/ mirrors $XDG_DATA_HOME, so installing is a plain copy.
+"""
+import json
+import math
+import random
+import re
+import shutil
+import struct
+import wave
+from pathlib import Path
+
+import icons
+import sounds
+
+ROOT = Path(__file__).resolve().parent
+SRC = ROOT / "src"
+DIST = ROOT / "dist"
+VERSION = (ROOT / "VERSION").read_text().strip()
+
+
+def write(path, text):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8")
+
+
+def rgb(h):
+    return tuple(int(h[i:i + 2], 16) for i in (1, 3, 5))
+
+
+def mix(a, b, t):
+    """Blend a towards b by t, returned as r,g,b."""
+    return ",".join(str(round(x + (y - x) * t)) for x, y in zip(rgb(a), rgb(b)))
+
+
+# ---------------------------------------------------------------- Plasma style
+
+STYLE = """<style id="current-color-scheme" type="text/css">
+.ColorScheme-Text{color:#d9faff}.ColorScheme-Background{color:#05090d}
+.ColorScheme-Highlight{color:#5fd7e8}.ColorScheme-NegativeText{color:#ff5c6c}
+</style>"""
+
+
+class Svg:
+    """Frame SVG writer. Fills only: strokes would grow the element bounds
+    that KSvg uses to slice the nine pieces."""
+
+    def __init__(self, style=STYLE):
+        self.style = style
+        self.parts = []
+        self.y = 0
+
+    def cell(self, name, x, y, w, h, shapes):
+        """One named piece; an invisible rect pins its exact size."""
+        body = f'<rect width="{w}" height="{h}" fill="#000" fill-opacity="0"/>'
+        for pts, cls, op in shapes:
+            if op <= 0:
+                continue
+            p = " ".join(f"{a:g},{b:g}" for a, b in pts)
+            body += (f'<polygon points="{p}" class="ColorScheme-{cls}" '
+                     f'style="fill:currentColor;fill-opacity:{op:.3f}"/>')
+        self.parts.append(
+            f'<g id="{name}" transform="translate({x:g},{self.y + y:g})">{body}</g>')
+
+    def hint(self, name, w, h):
+        self.parts.append(f'<rect id="{name}" x="200" y="{self.y}" width="{w:g}" '
+                          f'height="{h:g}" fill="#000" fill-opacity="0"/>')
+
+    def margins(self, prefix, m):
+        for side in ("top", "bottom", "left", "right"):
+            self.hint(f"{prefix}hint-{side}-margin", m, m)
+
+    def frame(self, prefix="", c=10, bg=.85, line=.45, bracket=1.0, cut=("topleft", "bottomright"),
+              margin=None, bgcls="Background", linecls="Highlight", fill=None):
+        """Nine pieces: hairline border, bright corner brackets, chamfers."""
+        s = 16  # length of the stretchable middle
+        fill = fill or []
+
+        def under(pts):
+            return [(pts, bgcls, bg)] + [(pts, k, o) for k, o in fill]
+
+        def rect(x, y, w, h):
+            return [(x, y), (x + w, y), (x + w, y + h), (x, y + h)]
+
+        self.cell(prefix + "center", c, c, s, s, under(rect(0, 0, s, s)))
+        for name, x, y, w, h, ln in (
+            ("top", c, 0, s, c, rect(0, 0, s, 1)),
+            ("bottom", c, c + s, s, c, rect(0, c - 1, s, 1)),
+            ("left", 0, c, c, s, rect(0, 0, 1, s)),
+            ("right", c + s, c, c, s, rect(c - 1, 0, 1, s)),
+        ):
+            self.cell(prefix + name, x, y, w, h,
+                      under(rect(0, 0, w, h)) + [(ln, linecls, line)])
+
+        for name, x, y, fx, fy in (("topleft", 0, 0, 0, 0), ("topright", c + s, 0, 1, 0),
+                                   ("bottomleft", 0, c + s, 0, 1),
+                                   ("bottomright", c + s, c + s, 1, 1)):
+            def m(pts):  # drawn as top-left, mirrored into place
+                return [((c - a) if fx else a, (c - b) if fy else b) for a, b in pts]
+            if name in cut:
+                t = 2 ** .5
+                shapes = under(m([(0, c), (c, 0), (c, c)]))
+                shapes.append((m([(0, c), (c, 0), (c, t), (t, c)]), linecls, bracket))
+            else:
+                shapes = under(m(rect(0, 0, c, c)))
+                shapes.append((m([(0, 0), (c, 0), (c, 1), (1, 1), (1, c), (0, c)]),
+                               linecls, bracket))
+            self.cell(prefix + name, x, y, c, c, shapes)
+        if margin is not None:
+            self.margins(prefix, margin)
+        self.y += 2 * c + s + 10
+
+    def glow(self, g=12, strength=.16):
+        """Accent halo outside the frame, stepped so it needs no gradients."""
+        s = 16
+        steps = [(i, strength * (1 - i / g) ** 2) for i in range(g)]
+
+        def band(i, side):
+            return {"top": [(0, g - i - 1), (s, g - i - 1), (s, g - i), (0, g - i)],
+                    "bottom": [(0, i), (s, i), (s, i + 1), (0, i + 1)],
+                    "left": [(g - i - 1, 0), (g - i, 0), (g - i, s), (g - i - 1, s)],
+                    "right": [(i, 0), (i + 1, 0), (i + 1, s), (i, s)]}[side]
+        for side, x, y, w, h in (("top", g, 0, s, g), ("bottom", g, g + s, s, g),
+                                 ("left", 0, g, g, s), ("right", g + s, g, g, s)):
+            self.cell("shadow-" + side, x, y, w, h,
+                      [(band(i, side), "Highlight", o) for i, o in steps])
+        for name, x, y, fx, fy in (("topleft", 0, 0, 0, 0), ("topright", g + s, 0, 1, 0),
+                                   ("bottomleft", 0, g + s, 0, 1),
+                                   ("bottomright", g + s, g + s, 1, 1)):
+            shapes = []
+            for i, o in steps:  # diagonal bands, matching the chamfer
+                a, b = g - i, g - i - 1
+                pts = [(a, g), (g, a), (g, b), (b, g)]
+                pts = [((g - p) if fx else p, (g - q) if fy else q) for p, q in pts]
+                shapes.append((pts, "Highlight", o))
+            self.cell("shadow-" + name, x, y, g, g, shapes)
+        self.cell("shadow-center", g, g, s, s, [])
+        self.margins("shadow-", g)
+        self.y += 2 * g + s + 10
+
+    def save(self, path):
+        write(path, f'<svg xmlns="http://www.w3.org/2000/svg" width="260" height="{self.y}" '
+                    f'viewBox="0 0 260 {self.y}">{self.style}\n' + "\n".join(self.parts) + "\n</svg>\n")
+
+
+def build_style():
+    out = DIST / "plasma/desktoptheme/Kathode"
+    # Plasma asks for these variants by folder, and would fall back to Breeze.
+    for variant, bg in (("", .86), ("translucent/", .66), ("solid/", 1), ("opaque/", 1)):
+        for name, margin, c in (("dialogs/background", 8, 10), ("widgets/background", 12, 12),
+                                ("widgets/panel-background", 4, 8), ("widgets/tooltip", 8, 8)):
+            svg = Svg()
+            svg.frame(c=c, bg=bg, margin=margin)
+            svg.frame("mask-", c=c, bg=1, line=0, bracket=0)
+            svg.glow()
+            if name.endswith("panel-background"):
+                svg.margins("thick-", 8)
+                svg.hint("thick-center", 8, 8)
+            svg.save(out / f"{variant}{name}.svg")
+    svg = Svg()
+    svg.frame(c=12, bg=.45, line=.3, margin=12)
+    svg.save(out / "widgets/translucentbackground.svg")
+
+    svg = Svg()
+    for state, tint, line, bracket in (("normal", 0, 0, 0), ("hover", .10, .25, .9),
+                                       ("selected", .18, .45, 1), ("selected+hover", .26, .6, 1)):
+        svg.frame(state + "-", c=6, bg=0, line=line, bracket=bracket, margin=4,
+                  fill=[("Highlight", tint)])
+    svg.save(out / "widgets/viewitem.svg")
+
+    svg = Svg()
+    for state, tint, line, bracket, cls in (
+            ("normal", .04, .15, .4, "Highlight"), ("minimized", 0, .08, .2, "Highlight"),
+            ("hover", .14, .35, 1, "Highlight"), ("focus", .22, .55, 1, "Highlight"),
+            ("progress", .30, 0, 0, "Highlight"), ("attention", .28, .7, 1, "NegativeText")):
+        svg.frame(state + "-", c=6, bg=0, line=line, bracket=bracket, margin=4,
+                  linecls=cls, fill=[(cls, tint)])
+    svg.save(out / "widgets/tasks.svg")
+
+    write(out / "metadata.json", json.dumps({"KPlugin": {
+        "Id": "Kathode", "Name": "Kathode", "Version": VERSION, "License": "GPL-3.0-or-later",
+        "Description": "Sci-fi terminal HUD style. Follows the active color scheme.",
+        "Authors": [{"Name": "Kathode contributors"}]},
+        "KPackageStructure": "Plasma/Theme", "X-Plasma-API": "5.0"}, indent=4) + "\n")
+    write(out / "plasmarc", "[AdaptiveTransparency]\nenabled=true\n\n"
+                            "[BlurBehindEffect]\nenabled=true\n")
+
+
+# ----------------------------------------------------------- Window decoration
+
+GLOW, SIDE, BAR, CUT, STRETCH = 12, 14, 30, 11, 16
+
+
+def outline(o, cut, w, h):
+    """Top-left corner path of a chamfered frame grown outwards by o pixels."""
+    k = cut - .4142 * o
+    return [(-o, h), (-o, k), (k, -o), (w, -o)]
+
+
+def frame_pieces(svg, prefix, bg, line, bar_line, glow, bad=None):
+    """Aurorae frame: glow in the padding, chamfered title bar, thin sides."""
+    g, s = GLOW, STRETCH
+    ring = lambda o, cut, w, h: outline(o + 1, cut, w, h) + outline(o, cut, w, h)[::-1]
+    steps = [(i, glow * (1 - i / g) ** 2) for i in range(g)] if glow else []
+
+    def corner(name, x, y, w, h, cut, fx, fy, bar):
+        shapes = [(ring(o, cut, w, h), "Highlight", a) for o, a in steps]
+        shapes.append(([(0, h), (0, cut), (cut, 0), (w, 0), (w, h)], "Background", bg))
+        shapes.append((ring(-1, cut, w, h), "Highlight", line))
+        if bar:
+            shapes.append(([(1, h - 1), (w, h - 1), (w, h), (1, h)], "Highlight", bar_line))
+        W, H = w + g, h + g
+
+        def put(pts):
+            return [((W - a - g) if fx else a + g, (H - b - g) if fy else b + g) for a, b in pts]
+        svg.cell(prefix + name, x, y, W, H, [(put(p), c, a) for p, c, a in shapes])
+
+    def edge(name, x, y, w, h, depth, side, bar=False):
+        """depth runs inwards from the outer end of the glow."""
+        def band(a, b):
+            return {"top": [(0, a), (w, a), (w, b), (0, b)],
+                    "bottom": [(0, h - a), (w, h - a), (w, h - b), (0, h - b)],
+                    "left": [(a, 0), (b, 0), (b, h), (a, h)],
+                    "right": [(w - a, 0), (w - b, 0), (w - b, h), (w - a, h)]}[side]
+        shapes = [(band(g - o - 1, g - o), "Highlight", a) for o, a in steps]
+        shapes += [(band(g, depth), "Background", bg), (band(g, g + 1), "Highlight", line)]
+        if bar:
+            shapes.append((band(depth - 1, depth), "Highlight", bar_line))
+        svg.cell(prefix + name, x, y, w, h, shapes)
+
+    a, b, c = g + SIDE, g + BAR, g + SIDE  # left/right, top, bottom thickness
+    corner("topleft", 0, 0, SIDE, BAR, CUT, 0, 0, True)
+    edge("top", a, 0, s, b, b, "top", True)
+    corner("topright", a + s, 0, SIDE, BAR, 0, 1, 0, True)
+    edge("left", 0, b, a, s, a, "left")
+    svg.cell(prefix + "center", a, b, s, s, [([(0, 0), (s, 0), (s, s), (0, s)], "Background", bg)])
+    edge("right", a + s, b, a, s, a, "right")
+    corner("bottomleft", 0, b + s, SIDE, SIDE, 0, 0, 1, False)
+    edge("bottom", a, b + s, s, c, c, "bottom")
+    corner("bottomright", a + s, b + s, SIDE, SIDE, 0, 1, 1, False)
+    svg.y += b + s + c + 10
+
+
+def stroke(x1, y1, x2, y2, t=1.3):
+    """A line as a filled quad."""
+    d = math.hypot(x2 - x1, y2 - y1)
+    nx, ny = -(y2 - y1) / d * t / 2, (x2 - x1) / d * t / 2
+    return [(x1 + nx, y1 + ny), (x2 + nx, y2 + ny), (x2 - nx, y2 - ny), (x1 - nx, y1 - ny)]
+
+
+def path(*pts, closed=False):
+    pts = list(pts) + ([pts[0]] if closed else [])
+    return [stroke(*a, *b) for a, b in zip(pts, pts[1:])]
+
+
+GLYPHS = {  # on a 20 px square
+    "close": path((6, 6), (14, 14)) + path((14, 6), (6, 14)),
+    "minimize": path((5.5, 13.5), (14.5, 13.5)),
+    "maximize": path((6, 6), (14, 6), (14, 14), (6, 14), closed=True),
+    "restore": path((5.5, 8.5), (11.5, 8.5), (11.5, 14.5), (5.5, 14.5), closed=True)
+               + path((8.5, 8), (8.5, 5.5), (14.5, 5.5), (14.5, 11.5), (12, 11.5)),
+    "alldesktops": path((10, 5.5), (14.5, 10), (10, 14.5), (5.5, 10), closed=True),
+    "keepabove": path((5.5, 11.5), (10, 7), (14.5, 11.5)) + path((5.5, 14), (14.5, 14)),
+    "keepbelow": path((5.5, 8.5), (10, 13), (14.5, 8.5)) + path((5.5, 6), (14.5, 6)),
+    "shade": path((5.5, 6.5), (14.5, 6.5)) + path((6.5, 13.5), (10, 10), (13.5, 13.5)),
+    "help": path((7, 7.5), (8.5, 5.5), (11.5, 5.5), (13, 7.5), (10, 10), (10, 12)) + path((10, 13.5), (10, 15)),
+    "appmenu": path((5.5, 6.5), (14.5, 6.5)) + path((5.5, 10), (14.5, 10)) + path((5.5, 13.5), (14.5, 13.5)),
+}
+
+
+def build_decoration(name, p):
+    # Literal colors, one theme per palette: Aurorae does not follow the scheme.
+    style = (f"<style type=\"text/css\">.ColorScheme-Text{{color:{p['bright']}}}"
+             f".ColorScheme-Background{{color:rgb({mix(p['bg'], p['accent'], .05)})}}"
+             f".ColorScheme-Highlight{{color:{p['accent']}}}"
+             f".ColorScheme-NegativeText{{color:{p['bad']}}}</style>")
+    out = DIST / f"aurorae/themes/Kathode{name}"
+    svg = Svg(style)
+    frame_pieces(svg, "decoration-", 1, .85, .4, .2)
+    frame_pieces(svg, "decoration-inactive-", 1, .3, .15, .06)
+    frame_pieces(svg, "mask-", 1, 1, 0, 0)
+    box = [(0, 0), (16, 0), (16, BAR), (0, BAR)]
+    rule = [(0, BAR - 1), (16, BAR - 1), (16, BAR), (0, BAR)]
+    for prefix, a in (("decoration-maximized-", .5), ("decoration-maximized-inactive-", .2)):
+        svg.cell(prefix + "center", 0, 0, 16, BAR, [(box, "Background", 1), (rule, "Highlight", a)])
+        svg.y += BAR + 10
+    svg.save(out / "decoration.svg")
+
+    square = [(1, 1), (19, 1), (19, 19), (1, 19)]
+    for button, lines in GLYPHS.items():
+        svg = Svg(style)
+        warm = "NegativeText" if button == "close" else "Highlight"
+        for state, ink, a, fill in (("active", "Highlight", .95, 0), ("inactive", "Highlight", .4, 0),
+                                    ("hover", "Text", 1, .28), ("pressed", "Text", 1, .5),
+                                    ("deactivated", "Highlight", .2, 0)):
+            svg.cell(f"{state}-center", 0, 0, 20, 20,
+                     [(square, warm, fill)] + [(l, ink, a) for l in lines])
+            svg.y += 30
+        svg.save(out / f"{button}.svg")
+
+    write(out / f"Kathode{name}rc", f"""[General]
+ActiveTextColor={mix(p['accent'], p['bright'], .75)}
+InactiveTextColor={mix(p['accent'], p['bg'], .45)}
+TitleAlignment=Left
+TitleVerticalAlignment=Center
+Animation=120
+Shadow=true
+
+[Layout]
+BorderLeft=3
+BorderRight=3
+BorderBottom=3
+TitleEdgeTop=5
+TitleEdgeBottom=5
+TitleEdgeLeft=12
+TitleEdgeRight=6
+TitleEdgeTopMaximized=5
+TitleEdgeBottomMaximized=5
+TitleEdgeLeftMaximized=8
+TitleEdgeRightMaximized=6
+TitleBorderLeft=8
+TitleBorderRight=8
+TitleHeight=20
+ButtonWidth=20
+ButtonHeight=20
+ButtonSpacing=4
+ButtonMarginTop=0
+ExplicitButtonSpacer=8
+PaddingTop={GLOW}
+PaddingBottom={GLOW}
+PaddingLeft={GLOW}
+PaddingRight={GLOW}
+""")
+    # Aurorae still reads the old desktop format, not metadata.json.
+    write(out / "metadata.desktop", f"""[Desktop Entry]
+Name=Kathode {name}
+Comment=Sci-fi terminal HUD window frame
+X-KDE-PluginInfo-Author=Kathode contributors
+X-KDE-PluginInfo-Name=Kathode{name}
+X-KDE-PluginInfo-Version={VERSION}
+X-KDE-PluginInfo-License=GPL-3.0-or-later
+""")
+
+
+# ------------------------------------------------------- Color schemes, Konsole
+
+def build_palette(name, p):
+    acc, hi, bg = p["accent"], p["bright"], p["bg"]
+    text = mix(acc, hi, .75)
+    common = {
+        "ForegroundNormal": text, "ForegroundActive": mix(acc, acc, 0),
+        "ForegroundInactive": mix(acc, bg, .38), "ForegroundLink": mix(acc, hi, .25),
+        "ForegroundVisited": mix(acc, hi, .5), "ForegroundNegative": mix(p["bad"], hi, .1),
+        "ForegroundNeutral": mix(p["warn"], hi, .1), "ForegroundPositive": mix(p["good"], hi, .1),
+        "DecorationFocus": mix(acc, acc, 0), "DecorationHover": mix(acc, hi, .3)}
+    out = []
+
+    def section(title, values):
+        out.append(f"[{title}]\n" + "".join(f"{k}={v}\n" for k, v in values.items()))
+
+    section("ColorEffects:Disabled", {
+        "Color": mix(bg, acc, .2), "ColorAmount": 0, "ColorEffect": 0, "ContrastAmount": .6,
+        "ContrastEffect": 1, "IntensityAmount": 0, "IntensityEffect": 0})
+    section("ColorEffects:Inactive", {
+        "ChangeSelectionColor": "false", "Color": mix(bg, acc, .2), "ColorAmount": 0,
+        "ColorEffect": 0, "ContrastAmount": .15, "ContrastEffect": 1, "Enable": "false",
+        "IntensityAmount": 0, "IntensityEffect": 0})
+    for group, base, alt in (("View", .02, .05), ("Window", .055, .09), ("Button", .11, .16),
+                             ("Tooltip", .06, .1), ("Complementary", .03, .07), ("Header", .04, .08)):
+        section(f"Colors:{group}", {"BackgroundNormal": mix(bg, acc, base),
+                                    "BackgroundAlternate": mix(bg, acc, alt), **common})
+    dark = mix(bg, bg, 0)
+    section("Colors:Selection", {
+        **common, "BackgroundNormal": mix(acc, bg, .12), "BackgroundAlternate": mix(acc, bg, .3),
+        **{k: dark for k in ("ForegroundNormal", "ForegroundActive", "ForegroundInactive",
+                             "ForegroundLink", "ForegroundVisited", "ForegroundNegative",
+                             "ForegroundNeutral", "ForegroundPositive")}})
+    section("General", {"ColorScheme": f"Kathode{name}", "Name": f"Kathode {name}",
+                        "shadeSortColumn": "true"})
+    section("KDE", {"contrast": 4})
+    section("WM", {"activeBackground": mix(bg, acc, .06), "activeBlend": mix(acc, acc, 0),
+                   "activeForeground": text, "inactiveBackground": mix(bg, acc, .03),
+                   "inactiveBlend": mix(acc, bg, .6), "inactiveForeground": mix(acc, bg, .45)})
+    write(DIST / f"color-schemes/Kathode{name}.colors", "\n".join(out))
+
+    # Terminal: real ANSI hues (tools rely on them) pulled towards the accent.
+    ansi = ["#1c2329", p["bad"], p["good"], p["warn"], "#5b9dff", "#c792ea", "#4fd6d6", hi]
+    k = [f"[General]\nDescription=Kathode {name}\nOpacity=0.88\nBlur=true\nWallpaper=\n",
+         f"[Background]\nColor={dark}\n", f"[BackgroundIntense]\nColor={mix(bg, acc, .12)}\n",
+         f"[BackgroundFaint]\nColor={dark}\n", f"[Foreground]\nColor={text}\n",
+         f"[ForegroundIntense]\nColor={mix(hi, hi, 0)}\nBold=true\n",
+         f"[ForegroundFaint]\nColor={mix(acc, bg, .4)}\n"]
+    for i, col in enumerate(ansi):
+        lift = "#8fa3ad" if i == 0 else "#ffffff"
+        k += [f"[Color{i}]\nColor={mix(col, acc, .12)}\n",
+              f"[Color{i}Intense]\nColor={mix(col, lift, .35)}\n",
+              f"[Color{i}Faint]\nColor={mix(col, bg, .4)}\n"]
+    write(DIST / f"konsole/Kathode{name}.colorscheme", "\n".join(k))
+    write(DIST / f"konsole/Kathode {name}.profile", f"""[Appearance]
+ColorScheme=Kathode{name}
+
+[Cursor Options]
+CursorShape=0
+CustomCursorColor={mix(acc, acc, 0)}
+UseCustomCursorColor=true
+
+[General]
+Name=Kathode {name}
+Parent=FALLBACK/
+TerminalMargin=12
+
+[Scrolling]
+ScrollBarPosition=2
+
+[Terminal Features]
+BlinkingCursorEnabled=true
+""")
+
+    lnf = DIST / f"plasma/look-and-feel/kathode.{name.lower()}"
+    shutil.copytree(SRC / "look-and-feel", lnf)
+    write(lnf / "metadata.json", json.dumps({"KPlugin": {
+        "Id": f"kathode.{name.lower()}", "Name": f"Kathode {name}", "Version": VERSION,
+        "License": "GPL-3.0-or-later", "Description": "Sci-fi terminal HUD for Plasma",
+        "Authors": [{"Name": "Kathode contributors"}]},
+        "KPackageStructure": "Plasma/LookAndFeel",
+        "X-Plasma-APIVersion": "2"}, indent=4) + "\n")
+    write(lnf / "contents/defaults",
+          f"[kdeglobals][General]\nColorScheme=Kathode{name}\n\n"
+          "[kdeglobals][KDE]\nwidgetStyle=Breeze\n\n[plasmarc][Theme]\nname=Kathode\n\n"
+          "[kwinrc][org.kde.kdecoration2]\nlibrary=org.kde.kwin.aurorae\n"
+          f"theme=__aurorae__svg__Kathode{name}\n\n"
+          f"[kdeglobals][Icons]\nTheme=Kathode\n"
+          "[kdeglobals][General]\nfont=Chakra Petch,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1\nmenuFont=Chakra Petch,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1\ntoolBarFont=Chakra Petch,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1\nsmallestReadableFont=Chakra Petch,8,-1,5,400,0,0,0,0,0,0,0,0,0,0,1\nfixed=JetBrains Mono,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1\n"
+          "[kdeglobals][WM]\nactiveFont=Chakra Petch,10,-1,5,600,0,0,0,0,0,0,0,0,0,0,1\n"
+          f"[ksplashrc][KSplash]\nTheme=kathode.{name.lower()}\n")
+    splash = (SRC / "splash/Splash.qml").read_text(encoding="utf-8")
+    for key in ("accent", "bright", "bg"):
+        splash = splash.replace(f"@{key}@", p[key])
+    write(lnf / "contents/splash/Splash.qml", splash)
+    build_decoration(name, p)
+
+
+# ----------------------------------------------------------------- Translations
+
+def compile_po(po, mo):
+    """Minimal .po to .mo: singular messages, multi-line strings allowed."""
+    msgs, cur, key = {}, {}, None
+
+    def flush():
+        # The header is kept even when fuzzy; other untranslated entries fall back.
+        if "msgid" in cur and cur.get("msgstr"):
+            ident = cur["msgid"]
+            if "msgctxt" in cur:
+                ident = cur["msgctxt"] + "\x04" + ident
+            msgs[ident.encode()] = cur["msgstr"].encode()
+
+    for line in po.read_text(encoding="utf-8").splitlines() + [""]:
+        m = re.match(r'(msgctxt|msgid|msgstr)?\s*(".*")$', line.strip())
+        if not m:
+            continue
+        if m[1]:
+            if m[1] == "msgctxt" or (m[1] == "msgid" and key != "msgctxt"):
+                flush()
+                cur = {}
+            key = m[1]
+            cur[key] = ""
+        cur[key] += json.loads(m[2])
+    flush()
+
+    items = sorted(msgs.items())
+    n = len(items)
+    pos = 28 + 16 * n
+    tables, blob = [[], []], b""
+    for col in (0, 1):
+        for it in items:
+            tables[col].append(struct.pack("<II", len(it[col]), pos + len(blob)))
+            blob += it[col] + b"\0"
+    mo.parent.mkdir(parents=True, exist_ok=True)
+    mo.write_bytes(struct.pack("<7I", 0x950412de, 0, n, 28, 28 + 8 * n, 0, 28 + 16 * n)
+                   + b"".join(tables[0] + tables[1]) + blob)
+
+
+# ------------------------------------------------------------------- Key sounds
+
+def tone(ms, start, end, gain, decay, delay=0):
+    """Sine gliding from start to end Hz, exponentially damped."""
+    n, skip, phase, out = int(48 * ms), int(48 * delay), 0.0, []
+    for i in range(n):
+        t = i / n
+        phase += 2 * math.pi * (start + (end - start) * t) / 48000
+        fade = min(1, i / 24, (n - i) / 96)  # no clicks at either end
+        out.append(gain * fade * math.exp(-decay * t) * math.sin(phase))
+    return [0.0] * skip + out
+
+
+def tick(rng, ms, gain, smooth):
+    """Damped noise burst; higher smooth gives a duller tick."""
+    n, last, out = int(48 * ms), 0.0, []
+    for i in range(n):
+        last += (rng.uniform(-1, 1) - last) * (1 - smooth)
+        out.append(gain * last * math.exp(-6 * i / n))
+    return out
+
+
+def build_key_sounds():
+    rng = random.Random(1982)  # fixed seed: identical files on every build
+    keys = {}
+    keys["space-0"] = [tick(rng, 14, .34, .65), tone(55, 1150, 760, .24, 6)]
+    keys["back-0"] = [tick(rng, 9, .28, .4), tone(50, 1500, 820, .20, 5)]
+    keys["enter-0"] = [tick(rng, 12, .32, .45), tone(60, 1250, 1300, .22, 4),
+                         tone(110, 1880, 1900, .24, 5, delay=45)]
+    out = DIST / "keys/sounds"
+    out.mkdir(parents=True)
+    for f in (SRC / "sounds").iterdir():  # letters: from eDEX-UI, see CREDITS.md
+        shutil.copy(f, out / f.name)
+    for name, layers in keys.items():
+        mixed = [sum(l[i] for l in layers if i < len(l)) for i in range(max(map(len, layers)))]
+        with wave.open(str(out / f"{name}.wav"), "wb") as w:
+            w.setnchannels(1)
+            w.setsampwidth(2)
+            w.setframerate(48000)
+            w.writeframes(b"".join(struct.pack("<h", round(max(-1, min(1, v)) * 32767))
+                                   for v in mixed))
+
+
+# --------------------------------------------------------------------- Packages
+
+def package(src, dest, domain):
+    shutil.copytree(src, dest)
+    # Packages cannot import each other, so each one ships its own copy.
+    for f in sorted((SRC / "shared").glob("*.qml")):
+        if not (dest / "contents/ui" / f.name).exists():
+            shutil.copy(f, dest / "contents/ui" / f.name)
+    meta = json.loads((dest / "metadata.json").read_text(encoding="utf-8"))
+    meta["KPlugin"]["Version"] = VERSION
+    write(dest / "metadata.json", json.dumps(meta, indent=4, ensure_ascii=False) + "\n")
+    for po in sorted((ROOT / "po").glob("*.po")):
+        compile_po(po, dest / f"contents/locale/{po.stem}/LC_MESSAGES/{domain}.mo")
+
+
+def build_login():
+    """System-wide login screens, kept apart from the per-user packages."""
+    login, out = SRC / "login", DIST / "login"
+    globe = SRC / "plasmoids/kathode.globe/contents/ui/GlobeData.js"
+    digits = SRC / "plasmoids/kathode.clock/contents/ui/SegmentText.qml"
+    scene = login / "scene/LoginScene.qml"
+
+    wall = out / "wallpapers/kathode.login"
+    shutil.copytree(login / "plasmalogin", wall)
+    font = SRC / "fonts/jetbrains-mono"
+    for f in (scene, globe):
+        shutil.copy(f, wall / "contents/ui")
+    shutil.copy(font / "JetBrainsMono[wght].ttf", wall / "contents/ui/JetBrainsMono.ttf")
+    shutil.copy(font / "OFL.txt", wall / "contents/ui/JetBrainsMono-OFL.txt")
+
+    for name, p in json.loads((ROOT / "palettes.json").read_text()).items():
+        theme = out / f"sddm/kathode-{name.lower()}"
+        shutil.copytree(login / "sddm", theme)
+        for f in (scene, globe, digits):
+            shutil.copy(f, theme)
+        shutil.copy(font / "JetBrainsMono[wght].ttf", theme / "JetBrainsMono.ttf")
+        shutil.copy(font / "OFL.txt", theme / "JetBrainsMono-OFL.txt")
+        write(theme / "theme.conf", f"[General]\naccent={p['accent']}\ntext={p['bright']}\n"
+                                    f"background={p['bg']}\nerror={p['bad']}\n")
+        write(theme / "metadata.desktop", f"""[SddmGreeterTheme]
+Name=Kathode {name}
+Description=Sci-fi terminal login screen
+Author=Kathode contributors
+License=GPL-3.0-or-later
+Type=sddm-theme
+Version={VERSION}
+MainScript=Main.qml
+ConfigFile=theme.conf
+Theme-Id=kathode-{name.lower()}
+Theme-API=2.0
+QtVersion=6
+""")
+
+
+def main():
+    if DIST.exists():
+        shutil.rmtree(DIST)
+    build_style()
+    build_key_sounds()
+    for name, p in json.loads((ROOT / "palettes.json").read_text()).items():
+        build_palette(name, p)
+    for src in sorted((SRC / "plasmoids").iterdir()):
+        package(src, DIST / "plasma/plasmoids" / src.name, f"plasma_applet_{src.name}")
+    package(SRC / "wallpaper", DIST / "plasma/wallpapers/kathode.wallpaper",
+            "plasma_wallpaper_kathode.wallpaper")
+    build_login()
+    shutil.copytree(SRC / "fonts", DIST / "fonts/kathode")
+    ice = json.loads((ROOT / "palettes.json").read_text())["Ice"]
+    print(icons.build(DIST / "icons/Kathode", ice, write), "icons,",
+          sounds.build(DIST / "sounds/Kathode", write), "sounds")
+    print(f"Kathode {VERSION} built in {DIST}")
+
+
+if __name__ == "__main__":
+    main()

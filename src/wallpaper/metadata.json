@@ -1,0 +1,14 @@
+{
+    "KPackageStructure": "Plasma/Wallpaper",
+    "KPlugin": {
+        "Authors": [{"Name": "Kathode contributors"}],
+        "Description": "Technical grid that follows the color scheme",
+        "Description[fr]": "Grille technique qui suit le jeu de couleurs",
+        "Icon": "view-grid",
+        "Id": "kathode.wallpaper",
+        "License": "GPL-3.0-or-later",
+        "Name": "Kathode",
+        "Name[fr]": "Kathode"
+    },
+    "X-KDE-ParentApp": "org.kde.plasmashell"
+}

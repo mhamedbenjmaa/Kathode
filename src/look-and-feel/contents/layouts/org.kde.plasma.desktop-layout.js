@@ -1,0 +1,32 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Applied only when the user ticks "Desktop and window layout".
+loadTemplate("org.kde.plasma.desktop.defaultPanel");
+
+const cell = 16; // Plasma snaps desktop widgets to this grid
+const snap = v => Math.floor(v / cell) * cell;
+
+for (const desktop of desktopsForActivity(currentActivity())) {
+    desktop.wallpaperPlugin = "kathode.wallpaper";
+    if (desktop.screen !== 0)
+        continue;
+    const geo = screenGeometry(desktop.screen);
+    const gap = cell;
+    const w = snap(Math.min(gridUnit * 20, Math.max(gridUnit * 16, geo.width * 0.24)));
+    const usable = snap(geo.height - gridUnit * 5); // leaves room for the panel
+    const clockH = snap(usable * 0.29);
+    desktop.addWidget("kathode.clock", gap, gap, w, clockH);
+    desktop.addWidget("kathode.system", gap, clockH + gap * 2, w, usable - clockH - gap);
+
+    const right = snap(geo.width - w - gap);
+    const third = snap((usable - gap * 2) / 3);
+    desktop.addWidget("kathode.network", right, gap, w, third);
+    desktop.addWidget("kathode.globe", right, third + gap * 2, w, third);
+    desktop.addWidget("kathode.processes", right, (third + gap) * 2 + gap, w, usable - (third + gap) * 2);
+
+    const middle = snap(geo.width - (w + gap * 2) * 2);
+    const filesH = snap(usable * 0.27);
+    if (middle >= gridUnit * 20) {
+        desktop.addWidget("kathode.terminal", w + gap * 2, gap, middle, usable - filesH - gap);
+        desktop.addWidget("kathode.files", w + gap * 2, usable + gap - filesH, middle, filesH);
+    }
+}

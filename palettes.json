@@ -1,0 +1,6 @@
+{
+  "Ice":     {"accent": "#5fd7e8", "bright": "#d9faff", "bg": "#05090d", "warn": "#ffb454", "bad": "#ff5c6c", "good": "#7ee8a2"},
+  "Amber":   {"accent": "#ffb000", "bright": "#ffe9bd", "bg": "#0d0903", "warn": "#ffd75f", "bad": "#ff6547", "good": "#b8d977"},
+  "Phosphor":{"accent": "#4df08a", "bright": "#d6ffe4", "bg": "#040c07", "warn": "#f0d14d", "bad": "#ff6b5e", "good": "#8dffb5"},
+  "Crimson": {"accent": "#ff4d5e", "bright": "#ffdadd", "bg": "#0d0506", "warn": "#ffb454", "bad": "#ff8a3d", "good": "#8fdc9a"}
+}

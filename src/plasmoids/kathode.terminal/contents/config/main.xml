@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kcfg xmlns="http://www.kde.org/standards/kcfg/1.0">
+  <kcfgfile name=""/>
+  <group name="General">
+    <entry name="fontSize" type="Int"><default>10</default><min>6</min><max>32</max></entry>
+    <entry name="zshPrompt" type="Bool"><default>true</default></entry>
+    <entry name="tint" type="Int"><default>55</default><min>0</min><max>100</max></entry>
+    <entry name="backdrop" type="Int"><default>100</default><min>0</min><max>100</max></entry>
+  </group>
+</kcfg>

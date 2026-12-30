@@ -1,0 +1,15 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [{"Name": "Kathode contributors"}],
+        "Category": "System Information",
+        "Description": "Live download and upload traffic",
+        "Description[fr]": "Trafic entrant et sortant en direct",
+        "Icon": "network-wired",
+        "Id": "kathode.network",
+        "License": "GPL-3.0-or-later",
+        "Name": "Kathode Network",
+        "Name[fr]": "Réseau Kathode"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

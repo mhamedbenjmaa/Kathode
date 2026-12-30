@@ -1,0 +1,35 @@
+[Unit]
+Description=Kathode key press notifier (reports that a key was pressed, not which)
+
+[Service]
+ExecStart=/usr/bin/python3 -I /usr/local/lib/kathode-keys/kathode-keysd.py
+Restart=on-failure
+RestartSec=2
+DynamicUser=yes
+SupplementaryGroups=input
+RuntimeDirectory=kathode-keys
+DevicePolicy=closed
+DeviceAllow=char-input r
+CapabilityBoundingSet=
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+NoNewPrivileges=yes
+PrivateNetwork=yes
+PrivateTmp=yes
+ProtectClock=yes
+ProtectControlGroups=yes
+ProtectHome=yes
+ProtectHostname=yes
+ProtectKernelLogs=yes
+ProtectKernelModules=yes
+ProtectKernelTunables=yes
+ProtectSystem=strict
+RestrictAddressFamilies=AF_UNIX
+RestrictNamespaces=yes
+RestrictRealtime=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+UMask=0022
+
+[Install]
+WantedBy=multi-user.target
