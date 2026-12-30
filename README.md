@@ -9,7 +9,13 @@ sound is reused in the optional key sounds ([credits](src/sounds/CREDITS.md)).
 - **Window frames and splash screen** for each palette.
 - **Widgets:** clock, processor and memory, network, processes, files, terminal, and a globe
   with live day and night. None of them goes online.
-- **No extra fonts or runtime dependencies.**
+- **Icons, system sounds and fonts included** (Chakra Petch and JetBrains Mono, both under the OFL).
+
+![Kathode Ice](docs/ice.jpg)
+
+| Amber | Phosphor | Crimson |
+|---|---|---|
+| ![Kathode Amber](docs/amber.jpg) | ![Kathode Phosphor](docs/phosphor.jpg) | ![Kathode Crimson](docs/crimson.jpg) |
 
 ## Install
 
@@ -23,11 +29,15 @@ Then pick a Kathode theme in System Settings → Global Theme. Tick **Desktop an
 window layout** to get the ready-made desktop: **this replaces your current panels
 and widgets.** Without it, only colors and style change.
 
+Wait about 30 seconds before logging out: Plasma saves the widget positions with
+a delay, and logging out too early leaves them piled up in the top left corner.
+
 ### Terminal
 
 The terminal widget has five tabs, like eDEX-UI. It needs the Qt 6 version of
 [QMLTermWidget](https://github.com/Swordfish90/qmltermwidget) (Fedora:
-`sudo dnf install qmltermwidget`); without it the widget only shows a hint, and
+`sudo dnf install qmltermwidget`, Arch and CachyOS: `sudo pacman -S qmltermwidget`);
+without it the widget only shows a hint, and
 everything else works.
 
 Click an empty tab or press Ctrl+Shift+T to open a shell, Ctrl+Shift+1…5 to switch,

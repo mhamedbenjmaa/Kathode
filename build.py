@@ -440,6 +440,9 @@ BlinkingCursorEnabled=true
     for key in ("accent", "bright", "bg"):
         splash = splash.replace(f"@{key}@", p[key])
     write(lnf / "contents/splash/Splash.qml", splash)
+    shots = SRC / "previews" / name.lower()
+    if shots.is_dir():
+        shutil.copytree(shots, lnf / "contents/previews")
     build_decoration(name, p)
 
 
