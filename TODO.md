@@ -37,4 +37,4 @@
 - [x] 01 à 17 en ligne (numéros dans `store/ids.json`)
 - [x] Remplacer sur le Store les fichiers des icônes et du terminal par la 1.0.1
 - [x] Kvantum et les 4 thèmes globaux en ligne
-- [ ] Envoyer 23 (sons) et 24 (connexion), puis leurs liens dans les 4 globaux
+- [x] 23 (sons) et 24 (connexion) en ligne, liens dans les 4 globaux
