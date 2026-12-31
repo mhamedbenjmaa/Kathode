@@ -39,6 +39,14 @@ WIDGETS = {
 }
 
 
+FIRST = "1.0.0\n- First release"
+CHANGES = {  # newest first; listings not named here have not changed since FIRST
+    "widget-terminal": "1.0.1\n- Fix: the Kathode zsh prompt was missing when installed from the KDE Store\n\n" + FIRST,
+    "icons": "1.0.1\n- Fix: the icon for PowerPoint (.pptx) files was missing when installed from the KDE Store\n\n" + FIRST,
+    "global": "1.0.1\n- First release on the KDE Store",
+}
+
+
 def clean(info):
     """Same archive for everyone: no user name, no group."""
     info.uid = info.gid = 0
@@ -130,7 +138,8 @@ def main():
             shutil.copy(IMAGES / f"{name}.jpg", folder / f"picture-{i}.jpg")
         (folder / "listing.txt").write_text(
             f"Title:    {title}\nCategory: {category}\nVersion:  {version}\nLicense:  GPLv3 or later\nSource:   {SITE}\n"
-            f"File:     {file}\n\n{text}\n\n{PART}\n", encoding="utf-8")
+            f"File:     {file}\n\n{text}\n\n{PART}\n\n"
+            f"--- Changelog (its own field on the store) ---\n{CHANGES.get(key.split('-')[0], CHANGES.get(key, FIRST))}\n", encoding="utf-8")
     print(f"{number} listings in {OUT}")
     if waiting:
         print("Do not upload the global themes yet. Missing in store/ids.json:", ", ".join(sorted(waiting)))
