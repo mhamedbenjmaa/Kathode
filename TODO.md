@@ -36,4 +36,4 @@
 - [x] 21 paquets prêts : `python3 tools/store.py`, guide dans `store/README.md`
 - [x] 01 à 17 en ligne (numéros dans `store/ids.json`)
 - [ ] Remplacer sur le Store les fichiers des icônes et du terminal par la 1.0.1
-- [ ] Refaire les paquets, envoyer les 4 thèmes globaux, tester l'installation depuis les Réglages
+- [x] Kvantum et les 4 thèmes globaux en ligne
