@@ -49,7 +49,7 @@ tar xf ~/Downloads/Kathode-kvantum.tar.gz -C ~/.config/Kvantum
 kvantummanager --set KathodeIce
 3. System Settings > Colors & Themes > Application Style: choose kvantum.
 
-KDE neon only has Kvantum for Qt 5, so it does not work there."""
+KDE neon users: neon currently packages Kvantum for Qt 5 only, so Plasma 6 applications keep the Breeze style. Everything else works, except the terminal widget, which also needs a Qt 6 package that neon does not have yet."""
 GLOBAL = """A sci-fi terminal HUD for Plasma 6.8 and newer, inspired by eDEX-UI. Four palettes: Ice, Amber, Phosphor and Crimson.
 
 HOW TO INSTALL
