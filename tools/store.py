@@ -23,6 +23,7 @@ PART = f"""Part of Kathode, a sci-fi terminal look for KDE Plasma 6.8 and newer.
 The Kathode global themes install and turn on all the parts at once.
 
 Source, full installer and issues: {SITE}"""
+ASIDE = PART.replace("install and turn on all the parts at once.", "do not include this part: install it as well.")
 WIDGETS = {
     "clock": ("Clock", "Plasma 6 Clocks", "Segment clock with the date and uptime. Seconds and 12-hour time are optional."),
     "system": ("System", "Plasma 6 Monitoring", "Processor history, one bar per core, load, frequency, temperature and a memory grid."),
@@ -206,7 +207,7 @@ def main():
             shutil.copy(IMAGES / f"{name}.jpg", folder / f"picture-{i}.jpg")
         (folder / "listing.txt").write_text(
             f"Title:    {title}\nCategory: {category}\nVersion:  {version}\nLicense:  GPLv3 or later\nSource:   {SITE}\n"
-            f"File:     {file}\n\n{text}\n\n{PART}\n\n"
+            f"File:     {file}\n\n{text}\n\n{ASIDE if key in ('konsole', 'kvantum', 'sounds', 'login') else PART}\n\n"
             f"--- Changelog (its own field on the store) ---\n{CHANGES.get(key.split('-')[0], CHANGES.get(key, FIRST))}\n", encoding="utf-8")
     print(f"{number} listings in {OUT}")
     if waiting:
