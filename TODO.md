@@ -2,6 +2,8 @@
 
 ## Remarques à traiter à la fin
 - [ ] **Style d'applis Kathode** (version 2) : Kvantum, un thème SVG par palette généré par build.py. En option : demande le paquet kvantum. (Union essayé : trop jeune, pas de coins coupés.)
+- [ ] **Konsole comme le widget** (en dernier) : même fond teinté et opaque, notre invite zsh (couleurs de la palette au lieu des gris 244-255), onglets par feuille de style (`TabBarUserStyleSheetFile`), script optionnel avec retour arrière.
+- [ ] Terminal sur la famille Ubuntu : compiler qmltermwidget en Qt 6 (dépôt de neon en panne le 30/12/2026).
 
 ## Fait
 - [x] Nom : Kathode
@@ -22,7 +24,7 @@
 - [ ] Pages de réglages des widgets
 - [x] CachyOS (Plasma 6.8.4) : installation, widgets, palettes, désinstallation
 - [ ] CachyOS : vraie connexion et sons du clavier à l'oreille
-- [ ] KDE neon (base Ubuntu)
+- [x] KDE neon (Plasma 6.8.1) : tout sauf le terminal
 
 ## Publication
 - [ ] Vérifier le nom Kathode sur le KDE Store (GitHub, AUR et paquets : fait)
