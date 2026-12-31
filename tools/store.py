@@ -47,7 +47,7 @@ def clean(info):
 
 
 def tar(target, *sources):
-    with tarfile.open(target, "w:gz") as archive:
+    with tarfile.open(target, "w:gz", format=tarfile.GNU_FORMAT) as archive:
         for source in sources:
             archive.add(source, source.name, filter=clean)
             if source.is_dir():

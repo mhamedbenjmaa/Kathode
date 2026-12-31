@@ -1,1 +1,19 @@
-{}
+{
+    "colors": 2385892,
+    "style": 2385893,
+    "decoration": 2385894,
+    "icons": 2385895,
+    "pointers-ice": 2385897,
+    "pointers-amber": 2385896,
+    "pointers-phosphor": 2385899,
+    "pointers-crimson": 2385898,
+    "wallpaper": 2385900,
+    "widget-clock": 2385901,
+    "widget-system": 2385903,
+    "widget-network": 2385902,
+    "widget-processes": 2385904,
+    "widget-files": 2385905,
+    "widget-globe": 2385906,
+    "widget-terminal": 2385907,
+    "konsole": 2385908
+}

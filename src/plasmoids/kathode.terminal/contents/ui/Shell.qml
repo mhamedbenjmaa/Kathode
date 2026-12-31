@@ -64,8 +64,13 @@ FocusScope {
             // $1 is our zsh folder, or empty for the plain login shell.
             shellProgramArgs: ["-c",
                 "export TERM=xterm-256color; unset COLORTERM; "
-                + "if [ -n \"$1\" ] && command -v zsh >/dev/null; then "
-                + "KATHODE_ZDOTDIR=\"${ZDOTDIR-}\" ZDOTDIR=\"$1\" exec zsh; fi; "
+                // KDE's installer drops hidden files, and zsh only reads hidden ones: link them.
+                + "d=\"$XDG_RUNTIME_DIR/kathode-zsh\"; "
+                + "if [ -n \"$1\" ] && [ -r \"$1/zshrc\" ] && [ -n \"$XDG_RUNTIME_DIR\" ] && command -v zsh >/dev/null "
+                + "&& mkdir -p \"$d\" && { [ \"$d/.zshrc\" -ef \"$1/zshrc\" ] || { "
+                + "ln -sf \"$1/zshenv\" \"$d/.zshenv\" && ln -sf \"$1/kathode.zsh-theme\" \"$d/\" "
+                + "&& ln -sf \"$1/zshrc\" \"$d/.zshrc\"; }; }; then "
+                + "KATHODE_ZDOTDIR=\"${ZDOTDIR-}\" ZDOTDIR=\"$d\" exec zsh; fi; "
                 + "exec \"${SHELL:-/bin/bash}\"",
                 "kathode",
                 Plasmoid.configuration.zshPrompt

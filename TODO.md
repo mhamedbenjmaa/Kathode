@@ -34,5 +34,6 @@
 - [x] Nom Kathode libre sur le KDE Store (vérifié le 30/12/2026), GitHub, AUR et paquets
 - [x] Captures d'écran et aperçus des 4 thèmes (nouveau look)
 - [x] 21 paquets prêts : `python3 tools/store.py`, guide dans `store/README.md`
-- [ ] Envoyer 01 à 17 sur le Store, noter les numéros dans `store/ids.json`
+- [x] 01 à 17 en ligne (numéros dans `store/ids.json`)
+- [ ] Remplacer sur le Store les fichiers des icônes et du terminal par la 1.0.1
 - [ ] Refaire les paquets, envoyer les 4 thèmes globaux, tester l'installation depuis les Réglages
