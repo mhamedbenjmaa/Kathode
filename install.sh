@@ -8,7 +8,7 @@ data="${XDG_DATA_HOME:-$HOME/.local/share}"
 remove() {
     rm -rf "$data/plasma/desktoptheme/Kathode" "$data/plasma/wallpapers/kathode.wallpaper"
     rm -rf "$data/icons/Kathode" "$data/sounds/Kathode" "$data/fonts/kathode"
-    for id in clock system network processes files globe terminal; do rm -rf "$data/plasma/plasmoids/kathode.$id"; done
+    for id in clock system network processes files globe terminal keys; do rm -rf "$data/plasma/plasmoids/kathode.$id"; done
     for p in Ice Amber Phosphor Crimson; do
         low=$(echo "$p" | tr '[:upper:]' '[:lower:]')
         rm -rf "$data/plasma/look-and-feel/kathode.$low" "$data/aurorae/themes/Kathode$p" "$HOME/.icons/Kathode$p"

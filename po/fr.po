@@ -196,3 +196,15 @@ msgstr "Terminal"
 
 msgid "Network"
 msgstr "Réseau"
+
+msgid "Key sounds"
+msgstr "Sons du clavier"
+
+msgid "Not installed: run keys/install.sh"
+msgstr "Non installés : lancez keys/install.sh"
+
+msgid "On. Click to turn off."
+msgstr "Activés. Cliquez pour couper."
+
+msgid "Off. Click to turn on."
+msgstr "Coupés. Cliquez pour activer."

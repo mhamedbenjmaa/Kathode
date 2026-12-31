@@ -98,6 +98,11 @@ small system service. What it does, and does not do:
   can therefore see the *timing* of key presses, including while a password is typed.
 - Letters use the eDEX-UI key sound by IceWolf; the others are synthesized by `build.py`. Adjust **Kathode Keys** in the audio mixer.
 
+The **Kathode Key Sounds** widget turns them on and off from the panel, and remembers
+your choice. While they are off, the keyboard is not read at all. The ready-made
+desktop includes it; otherwise, right-click the panel and choose *Add Widgets*. It
+stays hidden when the key sounds are not installed.
+
 Needs systemd, Python 3 and PipeWire or PulseAudio (`libpulse-simple`).
 
 ### Icons, fonts and system sounds

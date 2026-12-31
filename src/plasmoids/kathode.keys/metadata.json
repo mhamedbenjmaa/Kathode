@@ -1,0 +1,15 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [{"Name": "Kathode contributors"}],
+        "Category": "Multimedia",
+        "Description": "Turns the key sounds on and off",
+        "Description[fr]": "Active ou coupe les sons du clavier",
+        "Icon": "preferences-desktop-keyboard",
+        "Id": "kathode.keys",
+        "License": "GPL-3.0-or-later",
+        "Name": "Kathode Key Sounds",
+        "Name[fr]": "Sons du clavier Kathode"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

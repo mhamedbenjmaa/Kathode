@@ -11,6 +11,15 @@ for (const panel of panels()) {
         tasks.currentConfigGroup = ["General"];
         tasks.writeConfig("launchers", launchers);
     }
+    // Hidden unless the optional key sounds are installed.
+    const order = panel.widgets().map(w => w.id);
+    const tray = panel.widgets("org.kde.plasma.systemtray")[0];
+    const keys = panel.addWidget("kathode.keys");
+    if (tray && keys) { // an index set this early is ignored
+        order.splice(order.indexOf(tray.id), 0, keys.id);
+        panel.currentConfigGroup = ["General"];
+        panel.writeConfig("AppletOrder", order.join(";"));
+    }
 }
 
 const cell = 16; // Plasma snaps desktop widgets to this grid
