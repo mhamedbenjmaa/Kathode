@@ -19,6 +19,7 @@ remove() {
 
 case "${1:-}" in
     --uninstall)
+        [ ! -e "$data/kathode/follow-palette.sh" ] || ./apps/install.sh --uninstall
         remove
         rm -rf "${XDG_CACHE_HOME:-$HOME/.cache}/kathode"
         echo "Kathode removed. If it was active, pick another theme in System Settings."
@@ -36,6 +37,8 @@ python3 build.py
 remove
 mkdir -p "$data"
 for d in plasma color-schemes konsole aurorae icons sounds fonts; do cp -R "dist/$d" "$data/"; done
+# Only refreshed here; ./apps/install.sh turns it on.
+[ ! -e "$data/kathode/follow-palette.sh" ] || ./apps/install.sh --refresh
 command -v fc-cache >/dev/null 2>&1 && fc-cache "$data/fonts" || true
 echo "Kathode installed. Open System Settings > Colors & Themes > Global Theme."
 echo "System sounds: choose Kathode in System Settings > Sounds > System Sounds."

@@ -1,11 +1,12 @@
 # À faire
 
 ## Remarques à traiter à la fin
-- [ ] **Style d'applis Kathode** (version 2) : Kvantum, un thème SVG par palette généré par build.py. En option : demande le paquet kvantum. (Union essayé : trop jeune, pas de coins coupés.)
 - [ ] **Konsole comme le widget** (en dernier) : même fond teinté et opaque, notre invite zsh (couleurs de la palette au lieu des gris 244-255), onglets par feuille de style (`TabBarUserStyleSheetFile`), script optionnel avec retour arrière.
 - [ ] Terminal sur la famille Ubuntu : compiler qmltermwidget en Qt 6 (dépôt de neon en panne le 30/12/2026).
 
 ## Fait
+- [x] Style d'applis Kvantum, 4 palettes, suit la palette (option `apps/install.sh`)
+- [x] Boutons de fenêtre hexagonaux, halo et focus qui suivent les coins coupés
 - [x] Nom : Kathode
 - [x] Désinstallation des sons du clavier, du thème et de l'écran de connexion
 - [x] Animation après connexion en deux actes (validé)

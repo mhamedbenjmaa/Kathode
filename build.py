@@ -14,6 +14,7 @@ import wave
 from pathlib import Path
 
 import icons
+import kvantum
 import sounds
 
 ROOT = Path(__file__).resolve().parent
@@ -496,6 +497,9 @@ BlinkingCursorEnabled=true
     if shots.is_dir():
         shutil.copytree(shots, lnf / "contents/previews")
     build_decoration(name, p)
+    kv = DIST / f"Kvantum/Kathode{name}"
+    write(kv / f"Kathode{name}.svg", kvantum.build_svg(p, mix))
+    write(kv / f"Kathode{name}.kvconfig", kvantum.build_config(name, p, mix))
 
 
 # ----------------------------------------------------------------- Translations

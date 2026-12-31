@@ -19,7 +19,7 @@ sound is reused in the optional key sounds ([credits](src/sounds/CREDITS.md)).
 
 ## Install
 
-Targets Plasma 6.8 or newer; tested on Fedora 45 and CachyOS. Building needs Python 3 only.
+Targets Plasma 6.8 or newer; tested on Fedora 45, CachyOS and KDE neon. Building needs Python 3 only.
 
 ```sh
 ./install.sh
@@ -38,7 +38,7 @@ a delay, and logging out too early leaves them piled up in the top left corner.
 
 The terminal widget has five tabs, like eDEX-UI. It needs the Qt 6 version of
 [QMLTermWidget](https://github.com/Swordfish90/qmltermwidget) (Fedora:
-`sudo dnf install qmltermwidget`, Arch and CachyOS: `sudo pacman -S qmltermwidget`);
+`sudo dnf install qmltermwidget`, Arch and CachyOS: `sudo pacman -S qmltermwidget`; KDE neon has no Qt 6 package yet);
 without it the widget only shows a hint, and
 everything else works.
 
@@ -61,6 +61,24 @@ Everything is worked out on your computer: no address is sent anywhere. Places
 are approximate, and with a VPN you mostly see the VPN server. Your own position
 comes from the time zone; you can set it by hand or turn the arcs off in the
 widget settings.
+
+## Application style (optional)
+
+Buttons, menus, tabs and fields with the same cut corners as the windows, drawn by
+[Kvantum](https://github.com/tsujan/Kvantum). Without it, applications keep the
+Breeze shapes in the Kathode colors.
+
+```sh
+sudo dnf install kvantum        # Arch, CachyOS: sudo pacman -S kvantum
+./apps/install.sh               # as your normal user
+./apps/install.sh --uninstall   # restores the previous style
+```
+
+A small systemd user unit watches the KDE settings file and switches the style
+when you pick another Kathode palette. If you re-apply the palette already in use,
+Plasma goes back to Breeze: choose kvantum again in System Settings > Colors &
+Themes > Application Style. KDE neon only packages Kvantum for Qt 5, so this part
+does not work there.
 
 ## Key sounds (optional)
 

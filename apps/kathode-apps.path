@@ -1,0 +1,9 @@
+[Unit]
+Description=Watch for a change of Kathode palette
+
+[Path]
+PathChanged=@CONFIG@/kdeglobals
+PathChanged=@CONFIG@/kdedefaults/kdeglobals
+
+[Install]
+WantedBy=default.target

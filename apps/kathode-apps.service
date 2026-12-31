@@ -1,0 +1,6 @@
+[Unit]
+Description=Match the application style to the Kathode palette
+
+[Service]
+Type=oneshot
+ExecStart=/bin/sh @DATA@/follow-palette.sh
