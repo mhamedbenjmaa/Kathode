@@ -13,6 +13,7 @@ import struct
 import wave
 from pathlib import Path
 
+import cursors
 import icons
 import kvantum
 import sounds
@@ -484,7 +485,7 @@ BlinkingCursorEnabled=true
           "[kdeglobals][KDE]\nwidgetStyle=Breeze\n\n[plasmarc][Theme]\nname=Kathode\n\n"
           "[kwinrc][org.kde.kdecoration2]\nlibrary=org.kde.kwin.aurorae\n"
           f"theme=__aurorae__svg__Kathode{name}\n\n"
-          f"[kdeglobals][Icons]\nTheme=Kathode\n"
+          f"[kdeglobals][Icons]\nTheme=Kathode\n[kcminputrc][Mouse]\ncursorTheme=Kathode{name}\n"
           "[kdeglobals][General]\nfont=Chakra Petch,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1\nmenuFont=Chakra Petch,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1\ntoolBarFont=Chakra Petch,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1\nsmallestReadableFont=Chakra Petch,8,-1,5,400,0,0,0,0,0,0,0,0,0,0,1\nfixed=JetBrains Mono,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1\n"
           # Plasma before 6.8.4 only applies fonts if this key is (wrongly) in General.
           "activeFont=Chakra Petch,10,-1,5,600,0,0,0,0,0,0,0,0,0,0,1\n"
@@ -654,7 +655,9 @@ def main():
             "plasma_wallpaper_kathode.wallpaper")
     build_login()
     shutil.copytree(SRC / "fonts", DIST / "fonts/kathode")
-    ice = json.loads((ROOT / "palettes.json").read_text())["Ice"]
+    palettes = json.loads((ROOT / "palettes.json").read_text())
+    ice = palettes["Ice"]
+    print(cursors.build(DIST / "cursors", palettes, mix, write), "pointers")
     print(icons.build(DIST / "icons/Kathode", ice, write), "icons,",
           sounds.build(DIST / "sounds/Kathode", write), "sounds")
     print(f"Kathode {VERSION} built in {DIST}")

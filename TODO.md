@@ -4,6 +4,7 @@
 - [ ] Terminal sur la famille Ubuntu : compiler qmltermwidget en Qt 6 (dépôt de neon en panne le 30/12/2026).
 
 ## Fait
+- [x] Pointeurs de souris, 4 palettes (`~/.icons`, seul dossier personnel lu par Plasma)
 - [x] Konsole : 4 jeux de couleurs opaques et teintés comme le widget (l'invite zsh reste propre au widget)
 - [x] Style d'applis Kvantum, 4 palettes, suit la palette (option `apps/install.sh`)
 - [x] Boutons de fenêtre hexagonaux, halo et focus qui suivent les coins coupés

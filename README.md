@@ -6,7 +6,7 @@ Inspired by the look of [eDEX-UI](https://github.com/GitSquared/edex-ui); its ke
 sound is reused in the optional key sounds ([credits](src/sounds/CREDITS.md)).
 
 - **Four palettes:** Ice, Amber, Phosphor, Crimson. Widgets, panel and wallpaper follow the active one.
-- **Window frames and splash screen** for each palette.
+- **Window frames, splash screen and mouse pointers** for each palette.
 - **Widgets:** clock, processor and memory, network, processes, files, terminal, and a globe
   with live day and night. None of them goes online.
 - **Icons, system sounds and fonts included** (Chakra Petch and JetBrains Mono, both under the OFL).
@@ -144,7 +144,7 @@ translations. `build.py` writes ready-to-copy packages to `dist/`.
 Coastlines: [Natural Earth](https://www.naturalearthdata.com), public domain.
 Fonts: [Chakra Petch](https://github.com/m4rc1e/Chakra-Petch) and
 [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono), SIL Open Font License 1.1.
-Icons and system sounds are original, drawn by `icons.py` and synthesised by `sounds.py`.
+Icons, pointers and system sounds are original, made by `icons.py`, `cursors.py` and `sounds.py`.
 Key sound: IceWolf, from eDEX-UI ([details](src/sounds/CREDITS.md)).
 
 ## License

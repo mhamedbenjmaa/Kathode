@@ -11,7 +11,7 @@ remove() {
     for id in clock system network processes files globe terminal; do rm -rf "$data/plasma/plasmoids/kathode.$id"; done
     for p in Ice Amber Phosphor Crimson; do
         low=$(echo "$p" | tr '[:upper:]' '[:lower:]')
-        rm -rf "$data/plasma/look-and-feel/kathode.$low" "$data/aurorae/themes/Kathode$p"
+        rm -rf "$data/plasma/look-and-feel/kathode.$low" "$data/aurorae/themes/Kathode$p" "$HOME/.icons/Kathode$p"
         rm -f "$data/color-schemes/Kathode$p.colors" \
               "$data/konsole/Kathode$p.colorscheme" "$data/konsole/Kathode $p.profile"
     done
@@ -37,6 +37,9 @@ python3 build.py
 remove
 mkdir -p "$data"
 for d in plasma color-schemes konsole aurorae icons sounds fonts; do cp -R "dist/$d" "$data/"; done
+# Plasma only looks for personal pointer themes here.
+mkdir -p "$HOME/.icons"
+cp -R dist/cursors/. "$HOME/.icons/"
 # Only refreshed here; ./apps/install.sh turns it on.
 [ ! -e "$data/kathode/follow-palette.sh" ] || ./apps/install.sh --refresh
 command -v fc-cache >/dev/null 2>&1 && fc-cache "$data/fonts" || true
