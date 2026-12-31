@@ -103,6 +103,13 @@ def build_svg(p, mix):
     # Their presence lets thin frames keep corners as large as frame.expansion / 2.
     for name in ("button", "combo", "tbutton", "lineedit", "itemview", "menuitem"):
         s.add(f"expand-{name}-normal", 12, 12, box(0, 0, 12, 12, bg))
+    # Keyboard focus is drawn on the outline itself, not as a box around the text.
+    for name in ("button", "tbutton", "combo"):
+        s.add(f"expand-{name}-focus", 12, 12, box(0, 0, 12, 12, bg))
+        frame(s, f"{name}-focus", None, (hi, 1), weight=2)
+    frame(s, "tab-focus", None, (hi, .9), n=4, shape=SQUARE)
+    frame(s, "label-focus", None, (acc, .8), n=4)
+    frame(s, "group-focus", None, (acc, .8), n=5)
     for name in ("button", "combo"):
         frame(s, f"{name}-normal", (mix(bg, acc, .11), 1), (acc, .5))
         frame(s, f"{name}-focused", (mix(bg, acc, .2), 1), (acc, 1))
@@ -252,7 +259,7 @@ def build_config(name, p, mix):
     root = "PanelButtonCommand"
     parts = {
         root: {"frame": "true", "interior": "true", **element("button"), **edges("frame", 3),
-               **edges("text.margin", 2, 2, 5, 5), "text.margin": 1, "text.iconspacing": 5, "text.shadow": 0,
+               **edges("text.margin", 2, 2, 5, 5), "text.margin": 1, "text.iconspacing": 5, "text.shadow": 0, "focusFrame": "true",
                "indicator.element": "arrow", "indicator.size": 11, "frame.expansion": 12,
                "min_width": "+0.3font", "min_height": "+0.3font", **words(text, hi, hi, hi)},
         "PanelButtonTool": {},
@@ -260,8 +267,8 @@ def build_config(name, p, mix):
         "Dock": {"frame.expansion": 0, **element("dock"), "interior": "false", **edges("frame", 1)},
         "DockTitle": {"frame": "false", "interior": "false", "text.bold": "true", **words(acc)},
         "IndicatorSpinBox": {**element("lineedit"), "indicator.element": "spin", "indicator.size": 11},
-        "RadioButton": {"frame": "false", "interior.element": "radio", **edges("text.margin", 2, 2, 3, 3)},
-        "CheckBox": {"frame": "false", "interior.element": "checkbox", **edges("text.margin", 2, 2, 3, 3)},
+        "RadioButton": {"frame.element": "label", **edges("frame", 4), "frame.expansion": 0, "interior.element": "radio", **edges("text.margin", 2, 2, 3, 3)},
+        "CheckBox": {"frame.element": "label", **edges("frame", 4), "frame.expansion": 0, "interior.element": "checkbox", **edges("text.margin", 2, 2, 3, 3)},
         "GenericFrame": {"frame.expansion": 0, **element("common"), "interior": "false", **edges("frame", 2)},
         "LineEdit": {**element("lineedit"), **edges("text.margin", 2, 2, 3, 3)},
         "ComboBox": {**element("combo"), "indicator.element": "carrow"},
@@ -278,7 +285,7 @@ def build_config(name, p, mix):
         "SizeGrip": {"indicator.element": "resize-grip"},
         "Toolbar": {**element("toolbar"), "indicator.element": "toolbar", "indicator.size": 5,
                     **edges("frame", 0, 1, 0, 0), **words(text)},
-        "Slider": {"frame.expansion": 0, **element("slider"), **edges("frame", 1)},
+        "Slider": {"focusFrame": "false", "frame.expansion": 0, **element("slider"), **edges("frame", 1)},
         "SliderCursor": {"frame": "false", "interior.element": "slidercursor"},
         "Progressbar": {"frame.expansion": 0, **element("progress"), **edges("frame", 2), "text.margin": 0, "text.bold": "true",
                         **words(text)},

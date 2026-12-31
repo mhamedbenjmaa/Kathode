@@ -113,33 +113,31 @@ class Svg:
             self.margins(prefix, margin)
         self.y += 2 * c + s + 10
 
-    def glow(self, g=12, strength=.16):
-        """Accent halo outside the frame, stepped so it needs no gradients."""
-        s = 16
+    def glow(self, c=10, g=12, strength=.16, cut=("topleft", "bottomright")):
+        """Accent halo that follows the chamfers. The pieces reach c pixels under
+        the frame, because a halo cut at its bounds would draw a right angle."""
+        s, t = 16, g + c
         steps = [(i, strength * (1 - i / g) ** 2) for i in range(g)]
 
-        def band(i, side):
-            return {"top": [(0, g - i - 1), (s, g - i - 1), (s, g - i), (0, g - i)],
-                    "bottom": [(0, i), (s, i), (s, i + 1), (0, i + 1)],
-                    "left": [(g - i - 1, 0), (g - i, 0), (g - i, s), (g - i - 1, s)],
-                    "right": [(i, 0), (i + 1, 0), (i + 1, s), (i, s)]}[side]
-        for side, x, y, w, h in (("top", g, 0, s, g), ("bottom", g, g + s, s, g),
-                                 ("left", 0, g, g, s), ("right", g + s, g, g, s)):
-            self.cell("shadow-" + side, x, y, w, h,
-                      [(band(i, side), "Highlight", o) for i, o in steps])
-        for name, x, y, fx, fy in (("topleft", 0, 0, 0, 0), ("topright", g + s, 0, 1, 0),
-                                   ("bottomleft", 0, g + s, 0, 1),
-                                   ("bottomright", g + s, g + s, 1, 1)):
+        def place(pts, fx, fy):  # drawn at the top left, from the frame's corner
+            return [((c - a) if fx else a + g, (c - b) if fy else b + g) for a, b in pts]
+        for side, x, y, w, h in (("top", t, 0, s, t), ("bottom", t, t + s, s, t),
+                                 ("left", 0, t, t, s), ("right", t + s, t, t, s)):
             shapes = []
-            for i, o in steps:  # diagonal bands, matching the chamfer
-                a, b = g - i, g - i - 1
-                pts = [(a, g), (g, a), (g, b), (b, g)]
-                pts = [((g - p) if fx else p, (g - q) if fy else q) for p, q in pts]
-                shapes.append((pts, "Highlight", o))
-            self.cell("shadow-" + name, x, y, g, g, shapes)
-        self.cell("shadow-center", g, g, s, s, [])
+            for o, a in steps:
+                n, f = (g - o - 1, g - o) if side in ("top", "left") else (c + o, c + o + 1)
+                band = [(0, n), (s, n), (s, f), (0, f)]
+                shapes.append((band if side in ("top", "bottom") else [(q, p) for p, q in band],
+                               "Highlight", a))
+            self.cell("shadow-" + side, x, y, w, h, shapes)
+        for name, x, y, fx, fy in (("topleft", 0, 0, 0, 0), ("topright", t + s, 0, 1, 0),
+                                   ("bottomleft", 0, t + s, 0, 1), ("bottomright", t + s, t + s, 1, 1)):
+            k = c if name in cut else 0
+            self.cell("shadow-" + name, x, y, t, t,
+                      [(place(ring(o, k, c, c), fx, fy), "Highlight", a) for o, a in steps])
+        self.cell("shadow-center", t, t, s, s, [])
         self.margins("shadow-", g)
-        self.y += 2 * g + s + 10
+        self.y += 2 * t + s + 10
 
     def save(self, path):
         write(path, f'<svg xmlns="http://www.w3.org/2000/svg" width="260" height="{self.y}" '
@@ -155,7 +153,7 @@ def build_style():
             svg = Svg()
             svg.frame(c=c, bg=bg, margin=margin)
             svg.frame("mask-", c=c, bg=1, line=0, bracket=0)
-            svg.glow()
+            svg.glow(c)
             if name.endswith("panel-background"):
                 svg.margins("thick-", 8)
                 svg.hint("thick-center", 8, 8)
@@ -180,6 +178,43 @@ def build_style():
                   linecls=cls, fill=[(cls, tint)])
     svg.save(out / "widgets/tasks.svg")
 
+    # Same shapes as the Kvantum style, so Plasma and the applications match.
+    svg = Svg()
+    svg.hint("hint-focus-over-base", 2, 2)
+    for state, bg, tint, line, margin in (("base", 1, .02, .4, 6), ("hover", 0, 0, .8, 0),
+                                          ("focus", 0, 0, 1, 0), ("focusframe", 0, 0, 1, 0)):
+        svg.frame(state + "-", c=6, bg=bg, line=line, bracket=line, margin=margin or .001,
+                  fill=[("Highlight", tint)])
+    svg.save(out / "widgets/lineedit.svg")
+
+    svg = Svg()
+    for state, bg, tint, line, margin in (
+            ("normal", 1, .11, .5, 6), ("hover", 0, .1, 1, 0), ("focus", 0, .06, 1, 0),
+            ("pressed", 1, .36, 1, 6), ("toolbutton-hover", 0, .12, .6, 4),
+            ("toolbutton-focus", 0, 0, 1, 0), ("toolbutton-pressed", 0, .3, 1, 4)):
+        svg.frame(state + "-", c=6, bg=bg, line=line, bracket=line, margin=margin or .001,
+                  fill=[("Highlight", tint)])
+    svg.frame("mask-normal-", c=6, bg=1, line=0, bracket=0)
+    svg.save(out / "widgets/button.svg")
+
+    svg = Svg()
+    for prefix, a in (("groove-", .22), ("groove-highlight-", 1)):
+        for name, x, y in (("topleft", 0, 0), ("top", 2, 0), ("topright", 4, 0), ("left", 0, 2),
+                           ("center", 2, 2), ("right", 4, 2), ("bottomleft", 0, 4), ("bottom", 2, 4),
+                           ("bottomright", 4, 4)):
+            svg.cell(prefix + name, x, y, 2, 2, [([(0, 0), (2, 0), (2, 2), (0, 2)], "Highlight", a)])
+        svg.y += 16
+    for way in ("horizontal", "vertical"):
+        for name, shapes in (
+                ("handle", [(hexagon(10, 10, 9), "Background", 1), (hexagon(10, 10, 9, 1.3), "Highlight", 1),
+                            (hexagon(10, 10, 3), "Highlight", 1)]),
+                ("hover", [(hexagon(10, 10, 9, 1.8), "Text", 1), (hexagon(10, 10, 3.6), "Text", 1)]),
+                ("focus", [(hexagon(10, 10, 9, 1.8), "Text", 1)])):
+            svg.cell(f"{way}-slider-{name}", 0, 0, 20, 20, shapes)
+            svg.y += 30
+    svg.hint("hint-handle-size", 20, 20)
+    svg.save(out / "widgets/slider.svg")
+
     write(out / "metadata.json", json.dumps({"KPlugin": {
         "Id": "Kathode", "Name": "Kathode", "Version": VERSION, "License": "GPL-3.0-or-later",
         "Description": "Sci-fi terminal HUD style. Follows the active color scheme.",
@@ -194,16 +229,27 @@ def build_style():
 GLOW, SIDE, BAR, CUT, STRETCH = 12, 14, 30, 11, 16
 
 
+def hexagon(x, y, r, line=0):
+    """Point-up hexagon like the logo; line gives only its outline, that thick."""
+    def ring(r):
+        return [(x + r * math.sin(math.pi * i / 3), y - r * math.cos(math.pi * i / 3)) for i in range(7)]
+    return ring(r) + ring(r - line)[::-1] if line else ring(r)[:6]
+
+
 def outline(o, cut, w, h):
     """Top-left corner path of a chamfered frame grown outwards by o pixels."""
     k = cut - .4142 * o
     return [(-o, h), (-o, k), (k, -o), (w, -o)]
 
 
+def ring(o, cut, w, h):
+    """The band between o and o + 1 pixels outside that path."""
+    return outline(o + 1, cut, w, h) + outline(o, cut, w, h)[::-1]
+
+
 def frame_pieces(svg, prefix, bg, line, bar_line, glow, bad=None):
     """Aurorae frame: glow in the padding, chamfered title bar, thin sides."""
     g, s = GLOW, STRETCH
-    ring = lambda o, cut, w, h: outline(o + 1, cut, w, h) + outline(o, cut, w, h)[::-1]
     steps = [(i, glow * (1 - i / g) ** 2) for i in range(g)] if glow else []
 
     def corner(name, x, y, w, h, cut, fx, fy, bar):
@@ -251,17 +297,16 @@ def stroke(x1, y1, x2, y2, t=1.3):
     return [(x1 + nx, y1 + ny), (x2 + nx, y2 + ny), (x2 - nx, y2 - ny), (x1 - nx, y1 - ny)]
 
 
-def path(*pts, closed=False):
+def path(*pts, closed=False, t=1.3):
     pts = list(pts) + ([pts[0]] if closed else [])
-    return [stroke(*a, *b) for a, b in zip(pts, pts[1:])]
+    return [stroke(*a, *b, t) for a, b in zip(pts, pts[1:])]
 
 
 GLYPHS = {  # on a 20 px square
-    "close": path((6, 6), (14, 14)) + path((14, 6), (6, 14)),
-    "minimize": path((5.5, 13.5), (14.5, 13.5)),
-    "maximize": path((6, 6), (14, 6), (14, 14), (6, 14), closed=True),
-    "restore": path((5.5, 8.5), (11.5, 8.5), (11.5, 14.5), (5.5, 14.5), closed=True)
-               + path((8.5, 8), (8.5, 5.5), (14.5, 5.5), (14.5, 11.5), (12, 11.5)),
+    "close": path((6.9, 6.9), (13.1, 13.1)) + path((13.1, 6.9), (6.9, 13.1)),
+    "minimize": path((6, 10), (14, 10), t=1.6),
+    "maximize": [hexagon(10, 10, 4.6, 1.3)],
+    "restore": [hexagon(10, 10, 3.6)],
     "alldesktops": path((10, 5.5), (14.5, 10), (10, 14.5), (5.5, 10), closed=True),
     "keepabove": path((5.5, 11.5), (10, 7), (14.5, 11.5)) + path((5.5, 14), (14.5, 14)),
     "keepbelow": path((5.5, 8.5), (10, 13), (14.5, 8.5)) + path((5.5, 6), (14.5, 6)),
@@ -289,15 +334,20 @@ def build_decoration(name, p):
         svg.y += BAR + 10
     svg.save(out / "decoration.svg")
 
-    square = [(1, 1), (19, 1), (19, 19), (1, 19)]
+    # The three main buttons are the cells of the logo; the others stay plain signs.
+    shift = lambda pts: [(x + 1, y + 1) for x, y in pts]  # glyphs are drawn on 20 px
+    cell, rim = hexagon(11, 11, 10.5), hexagon(11, 11, 10.5, 1.2)
+    main = ("close", "minimize", "maximize", "restore")
     for button, lines in GLYPHS.items():
         svg = Svg(style)
         warm = "NegativeText" if button == "close" else "Highlight"
         for state, ink, a, fill in (("active", "Highlight", .95, 0), ("inactive", "Highlight", .4, 0),
-                                    ("hover", "Text", 1, .28), ("pressed", "Text", 1, .5),
+                                    ("hover", "Text", 1, .34), ("pressed", "Text", 1, .6),
                                     ("deactivated", "Highlight", .2, 0)):
-            svg.cell(f"{state}-center", 0, 0, 20, 20,
-                     [(square, warm, fill)] + [(l, ink, a) for l in lines])
+            shapes = [(cell, warm, fill)] + [(shift(l), ink, a) for l in lines]
+            if button in main:
+                shapes.append((rim, warm if fill else ink, 1 if fill else a * .55))
+            svg.cell(f"{state}-center", 0, 0, 22, 22, shapes)
             svg.y += 30
         svg.save(out / f"{button}.svg")
 
@@ -313,19 +363,19 @@ Shadow=true
 BorderLeft=3
 BorderRight=3
 BorderBottom=3
-TitleEdgeTop=5
-TitleEdgeBottom=5
+TitleEdgeTop=4
+TitleEdgeBottom=4
 TitleEdgeLeft=12
 TitleEdgeRight=6
-TitleEdgeTopMaximized=5
-TitleEdgeBottomMaximized=5
+TitleEdgeTopMaximized=4
+TitleEdgeBottomMaximized=4
 TitleEdgeLeftMaximized=8
 TitleEdgeRightMaximized=6
 TitleBorderLeft=8
 TitleBorderRight=8
-TitleHeight=20
-ButtonWidth=20
-ButtonHeight=20
+TitleHeight=22
+ButtonWidth=22
+ButtonHeight=22
 ButtonSpacing=4
 ButtonMarginTop=0
 ExplicitButtonSpacer=8
