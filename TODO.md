@@ -22,6 +22,7 @@
 - [x] Bordures de fenêtres, splash, widget terminal à onglets
 
 ## Pas encore testé
+- [ ] Vraie machine : agiter la souris doit montrer un seul pointeur géant (deux vus dans la VM)
 - [ ] Icônes de batterie sur un vrai portable (pas de batterie dans la VM)
 - [ ] SDDM en vrai : connexion, mot de passe refusé, choix de session, boutons d'alimentation, plusieurs écrans
 - [ ] Pages de réglages des widgets
