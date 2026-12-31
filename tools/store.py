@@ -39,10 +39,44 @@ WIDGETS = {
 }
 
 
+KVANTUM = """HOW TO INSTALL THE KVANTUM STYLE
+1. Install Kvantum:
+Fedora: sudo dnf install kvantum
+Arch, CachyOS: sudo pacman -S kvantum
+2. Download Kathode-kvantum.tar.gz, then in a terminal:
+mkdir -p ~/.config/Kvantum
+tar xf ~/Downloads/Kathode-kvantum.tar.gz -C ~/.config/Kvantum
+kvantummanager --set KathodeIce
+3. System Settings > Colors & Themes > Application Style: choose kvantum.
+
+KDE neon only has Kvantum for Qt 5, so it does not work there."""
+GLOBAL = """A sci-fi terminal HUD for Plasma 6.8 and newer, inspired by eDEX-UI. Four palettes: Ice, Amber, Phosphor and Crimson.
+
+HOW TO INSTALL
+1. System Settings > Colors & Themes > Global Theme > Get New: search for Kathode and install it.
+2. Select it and tick "Desktop and window layout" to get the ready-made desktop. This REPLACES your current panels and widgets. Without it, only colors and style change.
+3. Wait 30 seconds before logging out, so that Plasma saves the widget positions.
+
+For the terminal widget, also install QMLTermWidget for Qt 6:
+Fedora: sudo dnf install qmltermwidget
+Arch, CachyOS: sudo pacman -S qmltermwidget
+
+INSTALLED AUTOMATICALLY
+{parts}
+
+RECOMMENDED, TO INSTALL YOURSELF
+{extra}
+
+{kvantum}
+
+EVERYTHING AT ONCE
+The GitHub version also has the fonts, system sounds, key sounds, and login and lock screens:
+git clone https://github.com/mhamedbenjmaa/Kathode && cd Kathode && ./install.sh"""
 FIRST = "1.0.0\n- First release"
 CHANGES = {  # newest first; listings not named here have not changed since FIRST
     "widget-terminal": "1.0.1\n- Fix: the Kathode zsh prompt was missing when installed from the KDE Store\n\n" + FIRST,
     "icons": "1.0.1\n- Fix: the icon for PowerPoint (.pptx) files was missing when installed from the KDE Store\n\n" + FIRST,
+    "kvantum": "1.0.1\n- First release on the KDE Store",
     "global": "1.0.1\n- First release on the KDE Store",
 }
 
@@ -101,10 +135,22 @@ def listings():
     for p in PALETTES:
         yield (f"global-{p.lower()}", f"Kathode {p}", "Global Themes (Plasma 6)", None, f"kathode.{p.lower()}.tar.gz",
                [DIST / f"plasma/look-and-feel/kathode.{p.lower()}"], [p.lower(), "apps"],
-               "A sci-fi terminal HUD for Plasma: colors, window frames, icons, pointers, splash screen, wallpaper and "
-               "widgets.\n\nTick \"Desktop and window layout\" when applying it to get the ready-made desktop. This "
-               "REPLACES your current panels and widgets.\n\nThe GitHub version adds what the store cannot install: "
-               "fonts, a Kvantum application style, system sounds, key sounds, and login and lock screens.")
+               GLOBAL)
+    # Last, so that the numbers of the other folders stay the same; upload it before the global themes.
+    yield ("kvantum", "Kathode Kvantum", "Kvantum", None, "Kathode-kvantum.tar.gz", every("Kvantum/Kathode{}"),
+           ["kvantum", "apps"], "Buttons, menus, tabs and fields with cut corners, for Qt and KDE applications. Four "
+           "palettes: Ice, Amber, Phosphor and Crimson.\n\n" + KVANTUM)
+
+
+def guide(ids, palette):
+    """Description of a global theme: parts, then how to install them."""
+    page = lambda key, name: f"- {name}: https://store.kde.org/p/{ids[key]}/" if key in ids else f"- {name}: {SITE}"
+    parts = [("style", "Plasma style"), ("colors", "Colors"), ("decoration", "Window decorations"), ("icons", "Icons"),
+             (f"pointers-{palette}", "Cursors"), ("wallpaper", "Wallpaper"),
+             *((f"widget-{key}", f"{name} widget") for key, (name, *_) in WIDGETS.items())]
+    extra = [("kvantum", "Kvantum application style"), ("konsole", "Konsole colors")]
+    return GLOBAL.format(parts="\n".join(page(*x) for x in parts), extra="\n".join(page(*x) for x in extra),
+                         kvantum=KVANTUM.replace("KathodeIce", f"Kathode{palette.title()}"))
 
 
 def dependencies(ids, palette):
@@ -133,6 +179,7 @@ def main():
             data["X-KPackage-Dependencies"], missing = dependencies(ids, key.removeprefix("global-"))
             waiting.update(missing)
             meta.write_text(json.dumps(data, indent=4) + "\n")
+            text = guide(ids, key.removeprefix("global-"))
         (plasmoid if file.endswith(".plasmoid") else tar)(folder / file, *sources)
         for i, name in enumerate(pictures, 1):
             shutil.copy(IMAGES / f"{name}.jpg", folder / f"picture-{i}.jpg")
