@@ -70,13 +70,30 @@ RECOMMENDED, TO INSTALL YOURSELF
 {kvantum}
 
 EVERYTHING AT ONCE
-The GitHub version also has the fonts, system sounds, key sounds, and login and lock screens:
+The GitHub version has all of this, plus the fonts, key sounds and lock screen:
 git clone https://github.com/mhamedbenjmaa/Kathode && cd Kathode && ./install.sh"""
+SOUNDS = """43 short synthetic sounds for notifications, dialogs, devices, battery and session, all from one voice.
+
+HOW TO INSTALL
+1. Download Kathode-sounds.tar.gz. Do not unpack it.
+2. System Settings > Colors & Themes > System Sounds > Install from File: choose the file.
+3. Select Kathode and apply."""
+LOGIN = """Login screen with a globe showing live day and night, and a segment clock. Four palettes: Ice, Amber, Phosphor and Crimson.
+
+HOW TO INSTALL
+1. System Settings > Colors & Themes > Login Screen (SDDM) > Get New: search for Kathode and install it.
+2. Select a Kathode palette and apply.
+
+Needs SDDM with Qt 6. Some distributions now use Plasma Login Manager instead: the GitHub version has a backdrop and colors for it, and a lock screen.
+
+Coastlines: Natural Earth. Font: JetBrains Mono, under the OFL."""
 FIRST = "1.0.0\n- First release"
 CHANGES = {  # newest first; listings not named here have not changed since FIRST
     "widget-terminal": "1.0.1\n- Fix: the Kathode zsh prompt was missing when installed from the KDE Store\n\n" + FIRST,
     "icons": "1.0.1\n- Fix: the icon for PowerPoint (.pptx) files was missing when installed from the KDE Store\n\n" + FIRST,
     "kvantum": "1.0.1\n- First release on the KDE Store",
+    "sounds": "1.0.1\n- First release on the KDE Store",
+    "login": "1.0.1\n- First release on the KDE Store",
     "global": "1.0.1\n- First release on the KDE Store",
 }
 
@@ -140,6 +157,9 @@ def listings():
     yield ("kvantum", "Kathode Kvantum", "Kvantum", None, "Kathode-kvantum.tar.gz", every("Kvantum/Kathode{}"),
            ["kvantum", "apps"], "Buttons, menus, tabs and fields with cut corners, for Qt and KDE applications. Four "
            "palettes: Ice, Amber, Phosphor and Crimson.\n\n" + KVANTUM)
+    yield ("sounds", "Kathode Sounds", "System Sounds", None, "Kathode-sounds.tar.gz", [DIST / "sounds/Kathode"], ["sounds"], SOUNDS)
+    yield ("login", "Kathode Login", "SDDM Login Themes", None, "Kathode-login.tar.gz",
+           [DIST / f"login/sddm/kathode-{p.lower()}" for p in PALETTES], ["login", "logins"], LOGIN)
 
 
 def guide(ids, palette):
@@ -148,7 +168,8 @@ def guide(ids, palette):
     parts = [("style", "Plasma style"), ("colors", "Colors"), ("decoration", "Window decorations"), ("icons", "Icons"),
              (f"pointers-{palette}", "Cursors"), ("wallpaper", "Wallpaper"),
              *((f"widget-{key}", f"{name} widget") for key, (name, *_) in WIDGETS.items())]
-    extra = [("kvantum", "Kvantum application style"), ("konsole", "Konsole colors")]
+    extra = [("kvantum", "Kvantum application style"), ("sounds", "System sounds"), ("login", "SDDM login screen"),
+             ("konsole", "Konsole colors")]
     return GLOBAL.format(parts="\n".join(page(*x) for x in parts), extra="\n".join(page(*x) for x in extra),
                          kvantum=KVANTUM.replace("KathodeIce", f"Kathode{palette.title()}"))
 

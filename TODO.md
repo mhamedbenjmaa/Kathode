@@ -22,7 +22,7 @@
 - [x] Bordures de fenêtres, splash, widget terminal à onglets
 
 ## Pas encore testé
-- [ ] Vraie machine : agiter la souris doit montrer un seul pointeur géant (deux vus dans la VM)
+- [x] Vraie machine : agiter la souris doit montrer un seul pointeur géant (deux vus dans la VM)
 - [ ] Icônes de batterie sur un vrai portable (pas de batterie dans la VM)
 - [ ] SDDM en vrai : connexion, mot de passe refusé, choix de session, boutons d'alimentation, plusieurs écrans
 - [ ] Pages de réglages des widgets
@@ -35,5 +35,6 @@
 - [x] Captures d'écran et aperçus des 4 thèmes (nouveau look)
 - [x] 21 paquets prêts : `python3 tools/store.py`, guide dans `store/README.md`
 - [x] 01 à 17 en ligne (numéros dans `store/ids.json`)
-- [ ] Remplacer sur le Store les fichiers des icônes et du terminal par la 1.0.1
+- [x] Remplacer sur le Store les fichiers des icônes et du terminal par la 1.0.1
 - [x] Kvantum et les 4 thèmes globaux en ligne
+- [ ] Envoyer 23 (sons) et 24 (connexion), puis leurs liens dans les 4 globaux
