@@ -1,10 +1,10 @@
 # À faire
 
 ## Remarques à traiter à la fin
-- [ ] **Konsole comme le widget** (en dernier) : même fond teinté et opaque, notre invite zsh (couleurs de la palette au lieu des gris 244-255), onglets par feuille de style (`TabBarUserStyleSheetFile`), script optionnel avec retour arrière.
 - [ ] Terminal sur la famille Ubuntu : compiler qmltermwidget en Qt 6 (dépôt de neon en panne le 30/12/2026).
 
 ## Fait
+- [x] Konsole : 4 jeux de couleurs opaques et teintés comme le widget (l'invite zsh reste propre au widget)
 - [x] Style d'applis Kvantum, 4 palettes, suit la palette (option `apps/install.sh`)
 - [x] Boutons de fenêtre hexagonaux, halo et focus qui suivent les coins coupés
 - [x] Nom : Kathode
@@ -28,6 +28,7 @@
 - [x] KDE neon (Plasma 6.8.1) : tout sauf le terminal
 
 ## Publication
+- [ ] KDE Store : publier aussi les 4 `.colorscheme` à part, catégorie « Konsole Color Schemes »
 - [ ] Vérifier le nom Kathode sur le KDE Store (GitHub, AUR et paquets : fait)
 - [ ] Captures d'écran et aperçus des 4 thèmes
 - [ ] Dépôt git et mise en ligne

@@ -439,9 +439,10 @@ def build_palette(name, p):
 
     # Terminal: real ANSI hues (tools rely on them) pulled towards the accent.
     ansi = ["#1c2329", p["bad"], p["good"], p["warn"], "#5b9dff", "#c792ea", "#4fd6d6", hi]
-    k = [f"[General]\nDescription=Kathode {name}\nOpacity=0.88\nBlur=true\nWallpaper=\n",
-         f"[Background]\nColor={dark}\n", f"[BackgroundIntense]\nColor={mix(bg, acc, .12)}\n",
-         f"[BackgroundFaint]\nColor={dark}\n", f"[Foreground]\nColor={text}\n",
+    ground = mix(bg, acc, .07)  # opaque and tinted, like the terminal widget
+    k = [f"[General]\nDescription=Kathode {name}\nOpacity=1\nBlur=false\nWallpaper=\n",
+         f"[Background]\nColor={ground}\n", f"[BackgroundIntense]\nColor={mix(bg, acc, .12)}\n",
+         f"[BackgroundFaint]\nColor={ground}\n", f"[Foreground]\nColor={text}\n",
          f"[ForegroundIntense]\nColor={mix(hi, hi, 0)}\nBold=true\n",
          f"[ForegroundFaint]\nColor={mix(acc, bg, .4)}\n"]
     for i, col in enumerate(ansi):
