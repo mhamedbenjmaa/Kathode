@@ -590,7 +590,7 @@ def build_key_sounds():
 # --------------------------------------------------------------------- Packages
 
 def package(src, dest, domain):
-    shutil.copytree(src, dest)
+    shutil.copytree(src, dest, ignore=shutil.ignore_patterns("__pycache__"))
     # Packages cannot import each other, so each one ships its own copy.
     for f in sorted((SRC / "shared").glob("*.qml")):
         if not (dest / "contents/ui" / f.name).exists():

@@ -30,7 +30,8 @@
 - [x] KDE neon (Plasma 6.8.1) : tout sauf le terminal
 
 ## Publication
-- [ ] KDE Store : publier aussi les 4 `.colorscheme` à part, catégorie « Konsole Color Schemes »
-- [ ] Vérifier le nom Kathode sur le KDE Store (GitHub, AUR et paquets : fait)
-- [ ] Captures d'écran et aperçus des 4 thèmes
-- [ ] Dépôt git et mise en ligne
+- [x] Nom Kathode libre sur le KDE Store (vérifié le 30/12/2026), GitHub, AUR et paquets
+- [x] Captures d'écran et aperçus des 4 thèmes (nouveau look)
+- [x] 21 paquets prêts : `python3 tools/store.py`, guide dans `store/README.md`
+- [ ] Envoyer 01 à 17 sur le Store, noter les numéros dans `store/ids.json`
+- [ ] Refaire les paquets, envoyer les 4 thèmes globaux, tester l'installation depuis les Réglages
