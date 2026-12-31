@@ -65,22 +65,22 @@ def plasmoid(target, source):
 def listings():
     """key, title, category, knsrc for dependencies, file name, sources, pictures, text"""
     every = lambda pattern: [DIST / pattern.format(p) for p in PALETTES]
-    yield ("colors", "Kathode Colors", "KDE Color Scheme KDE4", "colorschemes", "Kathode-colors.tar.gz",
+    yield ("colors", "Kathode Colors", "Plasma Color Schemes", "colorschemes", "Kathode-colors.tar.gz",
            every("color-schemes/Kathode{}.colors"), ["apps"], "Four dark palettes: Ice, Amber, Phosphor and Crimson.")
-    yield ("style", "Kathode", "Plasma Theme", "plasma-themes", "Kathode-plasma-style.tar.gz",
+    yield ("style", "Kathode", "Plasma Themes", "plasma-themes", "Kathode-plasma-style.tar.gz",
            [DIST / "plasma/desktoptheme/Kathode"], ["style"],
            "Panel, popups and fields with cut corners, bright brackets and a soft halo. It follows your color scheme.")
     yield ("decoration", "Kathode Window Decorations", "Plasma 6 Window Decorations", "window-decorations",
            "Kathode-window-decorations.tar.gz", every("aurorae/themes/Kathode{}"), ["decoration"],
            "Cut corner, thin glowing edge and hexagonal buttons, in four palettes.")
-    yield ("icons", "Kathode Icons", "KDE Icon Theme", "icons", "Kathode-icons.tar.gz", [DIST / "icons/Kathode"], ["icons"],
+    yield ("icons", "Kathode Icons", "Full Icon Themes", "icons", "Kathode-icons.tar.gz", [DIST / "icons/Kathode"], ["icons"],
            "Line icons for KDE applications, settings, folders, common files and popular programs. They follow your "
            "color scheme.\n\nDrawings of third-party programs are not official logos; Kathode is not affiliated with them.")
     for p in PALETTES:
-        yield (f"pointers-{p.lower()}", f"Kathode {p} Cursors", "X11 Mouse Theme", "xcursor", f"Kathode{p}-cursors.tar.gz",
+        yield (f"pointers-{p.lower()}", f"Kathode {p} Cursors", "Cursors", "xcursor", f"Kathode{p}-cursors.tar.gz",
                [DIST / f"cursors/Kathode{p}"], [f"pointers-{p.lower()}"],
                "Angular pointers with a spinning hexagon while waiting. Scalable on Plasma Wayland; 24 to 64 px elsewhere.")
-    yield ("wallpaper", "Kathode Wallpaper", "Plasma Wallpaper Plugin6", "wallpaperplugin", "kathode.wallpaper.tar.gz",
+    yield ("wallpaper", "Kathode Wallpaper", "Plasma 6 Wallpaper Plugins", "wallpaperplugin", "kathode.wallpaper.tar.gz",
            [DIST / "plasma/wallpapers/kathode.wallpaper"], ["wallpaper"],
            "A quiet animated grid that follows your color scheme.")
     for key, (name, category, text) in WIDGETS.items():
