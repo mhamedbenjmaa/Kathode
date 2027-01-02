@@ -2,6 +2,8 @@
 
 ![The Kathode desktop changing from Ice to Amber, Phosphor and Crimson](docs/palettes.webp)
 
+**[Watch the video](https://www.youtube.com/watch?v=bT4op4VmxWU)** (37 seconds, with sound)
+
 A sci-fi terminal HUD for KDE Plasma, built from native parts: a Plasma style,
 color schemes, Konsole profiles, a wallpaper and desktop widgets.
 Inspired by the look of [eDEX-UI](https://github.com/GitSquared/edex-ui); its key
